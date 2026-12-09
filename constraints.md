@@ -10,7 +10,7 @@ The solver picks the casting and the show order together, in one weighted MaxSAT
 ## Inputs the rules use
 
 - **Pieces:** dances and band numbers. Band numbers have no cast. Each piece has a length in minutes and is either required or optional. An optional piece has a priority.
-- **Dances:** min/max cast size, min/max number of alternates, named roles, an energy rating from 1 to 5, a style/genre, a choreographer, a single or double (A/B) cast setting, and the minutes a late entrance or early exit saves.
+- **Dances:** min/max cast size, min/max number of alternates, named roles, an energy rating from 1 to 5, a style/genre, a single or double (A/B) cast setting, and the minutes a late entrance or early exit saves.
 - **Dancers:** a skill-fit rating for each dance, want/neutral/avoid for each dance, and min/max number of dances.
 - **Show:** min/max runtime, number of intermissions, and the global minimum change time.
 
@@ -53,7 +53,7 @@ The solver picks the casting and the show order together, in one weighted MaxSAT
 | S12 | Energy jumps | Charge a cost when adjacent pieces differ by more than N energy levels. |
 | S13 | Energy bookends | Reward high energy for the opener, the closer, and the pieces next to an intermission. |
 | S14 | Energy curve | The cost grows with the distance from the director's target energy curve. |
-| S15 | Style variety | Charge a cost when adjacent pieces share a style/genre or a choreographer. |
+| S15 | Style variety | Charge a cost when adjacent pieces share a style/genre. |
 | S16 | Act balance | The cost grows with how far the acts' runtimes are from the target split (an even split by default). |
 | S17 | Keep previous solution | When re-solving, each change from the last accepted casting or order costs weight. |
 
