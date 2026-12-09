@@ -1,0 +1,15 @@
+{
+    "name": "casting-manager",
+    "private": true,
+    "packageManager": "pnpm@12.28.0",
+    "engines": {
+        "node": ">=22"
+    },
+    "scripts": {
+        "format": "prettier --write .",
+        "format:check": "prettier --check ."
+    },
+    "devDependencies": {
+        "prettier": "^3.10.2"
+    }
+}
