@@ -34,6 +34,8 @@ The solver picks the casting and the show order together, in one weighted MaxSAT
 | H14 | Roles                    | Each named role in a dance goes to exactly one dancer from that dance's cast. A dancer fills at most one role in a dance.                                                                                                                                                                                       |
 | H15 | Alternates               | Each dance has between its min and max number of alternates. A dance's alternate is not in its main cast.                                                                                                                                                                                                       |
 | H16 | Double casts             | A double-cast dance has an A cast and a B cast, and dancers may be in both. A and B nights line up across the whole show, so H2 is checked twice: on the A-night lineup (A casts plus single-cast dances) and on the B-night lineup (B casts plus single-cast dances).                                          |
+| H17 | Gendered Dance | Any dance can be defined to be all male or all female. This constraint is equivalent to restricting all dancer of the oposite gender from being in the dance |
+| H18 | Couple Dance | Any dance can be defined to be a couple dance and will require the number of dancers to be a multiple of 2 |
 
 ## Soft constraints (default)
 

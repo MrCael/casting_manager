@@ -65,11 +65,13 @@ Goal: a deployed page where Solve returns one casting and one running order for 
 - [ ] 4.4 **H14** named roles
 - [ ] 4.5 **H15** alternates (min/max, not in the main cast)
 - [ ] 4.6 **H16** double casts: A/B casting variables, **H9** counted per cast (change-time check comes in 6.4)
-- [ ] 4.7 **S1** skill fit (alternates at a lower weight)
-- [ ] 4.8 **S2** want/avoid preferences
-- [ ] 4.9 **S3** fairness (spread in dances per dancer)
-- [ ] 4.10 **S4** alternate fairness
-- [ ] 4.11 **S10** prefer a single cast
+- [ ] 4.7 **H17** gendered dances
+- [ ] 4.8 **H18** couple dance
+- [ ] 4.9 **S1** skill fit (alternates at a lower weight)
+- [ ] 4.10 **S2** want/avoid preferences
+- [ ] 4.11 **S3** fairness (spread in dances per dancer)
+- [ ] 4.12 **S4** alternate fairness
+- [ ] 4.13 **S10** prefer a single cast
 
 ## Stage 5: Show-order constraints
 
