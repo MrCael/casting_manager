@@ -1,0 +1,24 @@
+{
+    "compilerOptions": {
+        "target": "es2023",
+        "lib": ["ES2023"],
+        "module": "esnext",
+        "moduleResolution": "bundler",
+        "verbatimModuleSyntax": true,
+        "moduleDetection": "force",
+        "noEmit": true,
+        "skipLibCheck": true,
+        "strict": true,
+
+        /* Same lint flags as web/tsconfig.app.json: web type-checks these files too */
+        "noUnusedLocals": true,
+        "noUnusedParameters": true,
+        "erasableSyntaxOnly": true,
+        "noFallthroughCasesInSwitch": true,
+        "noUncheckedIndexedAccess": true,
+        "noImplicitOverride": true,
+        "noPropertyAccessFromIndexSignature": true
+        // "exactOptionalPropertyTypes": true
+    },
+    "include": ["src"]
+}
