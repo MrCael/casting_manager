@@ -20,5 +20,8 @@ test-results/
 !.vscode/extensions.json
 .idea/
 
+# Logs
+*.log
+
 # Misc.
 .claude/*
