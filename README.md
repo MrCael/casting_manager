@@ -7,7 +7,14 @@ See [stack.md](stack.md), [constraints.md](constraints.md), and [roadmap.md](roa
 
 ## Development
 
-Requires Node 22+ and pnpm 12.
+Requires Node 22+, pnpm 12, and Rust (via rustup; the version is pinned in solver/rust-toolchain.toml).
 
+    pnpm:
     pnpm install
     pnpm format:check
+
+    Rust:
+    cd solver
+    cargo fmt --check
+    cargo clippy --all-targets -- -D warnings
+    cargo test
