@@ -12,7 +12,7 @@ Requires Node 22+, pnpm 12, and Rust (via rustup; the version is pinned in solve
     pnpm:
     pnpm install
     pnpm format:check
-	pnpm lint
+    pnpm lint
     pnpm typecheck
     pnpm test
 

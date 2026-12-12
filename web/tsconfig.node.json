@@ -20,8 +20,8 @@
         "noFallthroughCasesInSwitch": true,
         "noUncheckedIndexedAccess": true,
         "noImplicitOverride": true,
-        "noPropertyAccessFromIndexSignature": true
-        // "exactOptionalPropertyTypes": true
+        "noPropertyAccessFromIndexSignature": true,
+        "exactOptionalPropertyTypes": true
     },
     "include": ["vite.config.ts"]
 }
