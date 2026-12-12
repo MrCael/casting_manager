@@ -1,9 +1,7 @@
+import { AppShell } from "@/components/layout/AppShell";
+
 function App() {
-    return (
-        <main>
-            <h1>Casting Manager</h1>
-        </main>
-    );
+    return <AppShell />;
 }
 
 export default App;

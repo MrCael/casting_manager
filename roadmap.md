@@ -15,7 +15,7 @@ Each **stage** centers on one part of the project. Each **sub-stage** is one com
 - [x] 0.1 pnpm workspace root: `pnpm-workspace.yaml`, `.gitignore`, `.editorconfig`, Prettier, README stub
 - [x] 0.2 `solver/` Rust crate skeleton with rustfmt/clippy config and one passing test
 - [x] 0.3 `web/` Vite + React 19 + strict TypeScript app with ESLint
-- [ ] 0.4 Tailwind + shadcn/ui set up in `web/`, with a placeholder layout shell
+- [x] 0.4 Tailwind + shadcn/ui set up in `web/`, with a placeholder layout shell
 - [ ] 0.5 `shared/` package with Zod and Vitest, used by `web/`
 - [ ] 0.6 GitHub Actions CI: lint and test for Rust and TS on push and PR
 - [ ] 0.7 `wasm-pack` build of `solver/`; `web/` imports it with `vite-plugin-wasm` and calls a dummy function; CI builds the WASM
