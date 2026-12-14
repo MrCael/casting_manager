@@ -7,7 +7,8 @@
     },
     "scripts": {
         "dev": "pnpm --filter web dev",
-        "build": "pnpm -r build",
+        "build:wasm": "wasm-pack build solver --target bundler",
+        "build": "pnpm build:wasm && pnpm -r build",
         "lint": "pnpm -r lint",
         "typecheck": "pnpm -r typecheck",
         "test": "pnpm -r test",

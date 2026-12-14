@@ -16,12 +16,50 @@ env:
     CARGO_TERM_COLOR: always
 
 jobs:
-    typescript:
-        name: TypeScript (format, lint, typecheck, test)
+    wasm:
+        name: WASM (wasm-pack build)
         runs-on: ubuntu-latest
         steps:
             - name: Check out repository
               uses: actions/checkout@v7
+
+            - name: Install pinned Rust toolchain (with wasm32 target)
+              working-directory: solver
+              run: rustup toolchain install
+
+            - name: Install wasm-pack
+              uses: taiki-e/install-action@v2
+              with:
+                  tool: wasm-pack
+
+            - name: Cache Cargo build
+              uses: Swatinem/rust-cache@v2
+              with:
+                  workspaces: solver
+
+            - name: Build WASM package
+              run: wasm-pack build solver --target bundler -- --locked
+
+            - name: Upload WASM package
+              uses: actions/upload-artifact@v5
+              with:
+                  name: solver-pkg
+                  path: solver/pkg
+                  if-no-files-found: error
+
+    typescript:
+        name: TypeScript (format, lint, typecheck, test, build)
+        needs: wasm
+        runs-on: ubuntu-latest
+        steps:
+            - name: Check out repository
+              uses: actions/checkout@v7
+
+            - name: Download WASM package
+              uses: actions/download-artifact@v5
+              with:
+                  name: solver-pkg
+                  path: solver/pkg
 
             - name: Install pnpm
               uses: pnpm/action-setup@v6
@@ -46,6 +84,9 @@ jobs:
 
             - name: Vitest
               run: pnpm test
+
+            - name: Build web app
+              run: pnpm --filter @casting-manager/web build
 
     rust:
         name: Rust (fmt, clippy, test)

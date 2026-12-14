@@ -1,14 +1,22 @@
 import { fileURLToPath, URL } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
+import { defineConfig, type PluginOption } from "vite";
+import wasmPlugin from "vite-plugin-wasm";
+
+// vite-plugin-wasm's types describe a CommonJS module, so under "nodenext" TypeScript
+// thinks the default import is `{ default: fn }`. At runtime its ESM entry
+// (exports/import.mjs) exports the function itself. The cast fixes the types only.
+const wasm = wasmPlugin as unknown as () => PluginOption;
 
 // https://vite.dev/config/
 export default defineConfig({
-    plugins: [react(), tailwindcss()],
+    plugins: [react(), tailwindcss(), wasm()],
     resolve: {
         alias: {
             "@": fileURLToPath(new URL("./src", import.meta.url)),
+            // wasm-pack output; build it first with `pnpm build:wasm`
+            "@solver": fileURLToPath(new URL("../solver/pkg/solver.js", import.meta.url)),
         },
     },
 });

@@ -7,10 +7,11 @@ See [stack.md](stack.md), [constraints.md](constraints.md), and [roadmap.md](roa
 
 ## Development
 
-Requires Node 22+, pnpm 12, and Rust (via rustup; the version is pinned in solver/rust-toolchain.toml).
+Requires Node 22+, pnpm 12, Rust (via rustup; the version is pinned in solver/rust-toolchain.toml), and wasm-pack.
 
     pnpm:
     pnpm install
+	pnpm build:wasm
     pnpm format:check
     pnpm lint
     pnpm typecheck

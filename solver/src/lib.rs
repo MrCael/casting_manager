@@ -3,6 +3,10 @@
 //! Encodes a show's casting and running-order rules as CNF and solves them
 //! with weighted `MaxSAT`. Compiled to WebAssembly and run in a Web Worker.
 
+mod wasm;
+
+pub use wasm::greet;
+
 /// Returns this crate's version, as set in `Cargo.toml`.
 #[must_use]
 pub const fn version() -> &'static str {
