@@ -11,7 +11,7 @@ Requires Node 22+, pnpm 12, Rust (via rustup; the version is pinned in solver/ru
 
     pnpm:
     pnpm install
-	pnpm build:wasm
+    pnpm build:wasm
     pnpm format:check
     pnpm lint
     pnpm typecheck
