@@ -2,6 +2,7 @@ import { useState } from "react";
 import { DancerSchema, type Dancer } from "@casting-manager/shared";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import { greet } from "@solver";
 
 const SECTIONS = ["Show", "Dancers", "Pieces", "Rules", "Results"] as const;
 type Section = (typeof SECTIONS)[number];
@@ -13,13 +14,19 @@ const SAMPLE_DANCERS: Dancer[] = DancerSchema.array().parse([
     { id: "d3", name: "Connor" },
 ]);
 
+// Stage 0.7 smoke test: proves the Rust → WASM → React path works
+const SOLVER_GREETING = greet("Casting Manager");
+
 export function AppShell() {
     const [active, setActive] = useState<Section>("Show");
 
     return (
         <div className="flex min-h-svh flex-col bg-background text-foreground">
             <header className="flex h-14 items-center justify-between border-b px-4">
-                <h1 className="text-lg font-semibold">Casting Manager</h1>
+                <div className="flex flex-col">
+                    <h1 className="text-lg font-semibold">Casting Manager</h1>
+                    <span className="text-xs text-muted-foreground">{SOLVER_GREETING}</span>
+                </div>
                 <Button size="sm" disabled>
                     Solve
                 </Button>

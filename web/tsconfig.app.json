@@ -17,7 +17,8 @@
         "jsx": "react-jsx",
         /* Path alias (mirrors resolve.alias in vite.config.ts) */
         "paths": {
-            "@/*": ["./src/*"]
+            "@/*": ["./src/*"],
+            "@solver": ["../solver/pkg/solver"]
         },
 
         /* Linting */
