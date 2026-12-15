@@ -19,7 +19,7 @@ Each **stage** centers on one part of the project. Each **sub-stage** is one com
 - [x] 0.5 `shared/` package with Zod and Vitest, used by `web/`
 - [x] 0.6 GitHub Actions CI: lint and test for Rust and TS on push and PR
 - [x] 0.7 `wasm-pack` build of `solver/`; `web/` imports it with `vite-plugin-wasm` and calls a dummy function; CI builds the WASM
-- [ ] 0.8 GitHub Pages deploy on merge to `main` (`base` path set in `vite.config.ts`)
+- [x] 0.8 GitHub Pages deploy on merge to `main` (`base` path set in `vite.config.ts`)
 
 ## Stage 1: Thin end-to-end slice
 
