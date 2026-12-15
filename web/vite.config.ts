@@ -11,7 +11,7 @@ const wasm = wasmPlugin as unknown as () => PluginOption;
 
 // https://vite.dev/config/
 export default defineConfig({
-	base: "/casting_manager/",
+    base: "/casting_manager/",
     plugins: [react(), tailwindcss(), wasm()],
     resolve: {
         alias: {
