@@ -72,10 +72,10 @@ struct VarAllocator {
 impl VarAllocator {
     /// Returns the next variable, or `None` if its ID cannot fit in a `u32`.
     fn allocate(&mut self) -> Option<Var> {
-		let index: u32 = u32::try_from(self.next).ok()?;
-		self.next = self.next.checked_add(1)?;
-		Some(Var(index))
-	}
+        let index: u32 = u32::try_from(self.next).ok()?;
+        self.next = self.next.checked_add(1)?;
+        Some(Var(index))
+    }
 }
 
 /// A CNF formula: a collection of clauses, all of which must be true.
