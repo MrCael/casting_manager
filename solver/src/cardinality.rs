@@ -16,6 +16,7 @@ pub fn sequential_at_most(cnf: &mut Cnf, inputs: &[Lit], k: usize) -> Option<()>
     // If there are no inputs, we get Unsat
     if n == 0 {
         cnf.add_clause(vec![]);
+        return None;
     // If none can be true, we negate all inputs
     } else if k == 0 {
         for lit in inputs {
@@ -65,11 +66,16 @@ pub fn sequential_at_least(cnf: &mut Cnf, inputs: &[Lit], k: usize) -> Option<()
 
     let Some(max_negated) = n.checked_sub(k) else {
         cnf.add_clause(vec![]);
-        return Some(());
+        return None;
     };
 
     let negated: Vec<Lit> = inputs.iter().map(|lit: &Lit| lit.negate()).collect();
     sequential_at_most(cnf, &negated, max_negated)
+}
+
+pub fn sequential_exactly(cnf: &mut Cnf, inputs: &[Lit], k: usize) -> Option<()> {
+    sequential_at_most(cnf, inputs, k)?;
+    sequential_at_least(cnf, inputs, k)
 }
 
 #[cfg(test)]
@@ -163,8 +169,10 @@ mod tests {
 
         sequential_at_most(&mut cnf, &[], 1);
 
-        assert_eq!(cnf.clauses().len(), 1);
-        assert_eq!(cnf.clauses()[0].len(), 0);
+        let clauses: &[Vec<Lit>] = cnf.clauses();
+
+        assert_eq!(clauses.len(), 1);
+        assert_eq!(clauses[0].len(), 0);
     }
 
     #[test]
@@ -240,7 +248,90 @@ mod tests {
 
         sequential_at_least(&mut cnf, &[], 1);
 
-        assert_eq!(cnf.clauses().len(), 1);
-        assert_eq!(cnf.clauses()[0].len(), 0);
+        let clauses: &[Vec<Lit>] = cnf.clauses();
+
+        assert_eq!(clauses.len(), 1);
+        assert_eq!(clauses[0].len(), 0);
+    }
+
+    #[test]
+    fn sequential_exactly_generates_correct_clauses_three_inputs() {
+        let mut cnf: Cnf = Cnf::new();
+        let x: Var = cnf.new_var().expect("variable allocation");
+        let y: Var = cnf.new_var().expect("variable allocation");
+        let z: Var = cnf.new_var().expect("variable allocation");
+
+        sequential_exactly(
+            &mut cnf,
+            &[Lit::positive(x), Lit::positive(y), Lit::positive(z)],
+            2,
+        );
+
+        assert_eq!(cnf.clauses().len(), 19);
+    }
+
+    #[test]
+    #[allow(
+        clippy::many_single_char_names,
+        reason = "short names are clear for SAT variables in tests"
+    )]
+    fn sequential_exactly_generates_correct_clauses_five_inputs() {
+        let mut cnf: Cnf = Cnf::new();
+        let v: Var = cnf.new_var().expect("variable allocation");
+        let w: Var = cnf.new_var().expect("variable allocation");
+        let x: Var = cnf.new_var().expect("variable allocation");
+        let y: Var = cnf.new_var().expect("variable allocation");
+        let z: Var = cnf.new_var().expect("variable allocation");
+
+        sequential_exactly(
+            &mut cnf,
+            &[
+                Lit::positive(v),
+                Lit::positive(w),
+                Lit::positive(x),
+                Lit::positive(y),
+                Lit::positive(z),
+            ],
+            3,
+        );
+
+        assert_eq!(cnf.clauses().len(), 47);
+    }
+
+    #[test]
+    fn sequential_exactly_generates_n_clauses_when_inputs_equal_k() {
+        let mut cnf: Cnf = Cnf::new();
+        let x: Var = cnf.new_var().expect("variable allocation");
+        let y: Var = cnf.new_var().expect("variable allocation");
+
+        sequential_exactly(&mut cnf, &[Lit::positive(x), Lit::positive(y)], 2);
+
+        assert_eq!(cnf.clauses().len(), 2);
+    }
+
+    #[test]
+    fn sequential_exactly_generates_one_unsat_clause_when_inputs_are_fewer_than_k() {
+        let mut cnf: Cnf = Cnf::new();
+        let x: Var = cnf.new_var().expect("variable allocation");
+        let y: Var = cnf.new_var().expect("variable allocation");
+
+        sequential_exactly(&mut cnf, &[Lit::positive(x), Lit::positive(y)], 3);
+
+        let clauses: &[Vec<Lit>] = cnf.clauses();
+
+        assert_eq!(clauses.len(), 1);
+        assert_eq!(clauses[0].len(), 0);
+    }
+
+    #[test]
+    fn sequential_exactly_generates_one_unsat_clause_when_inputs_are_empty() {
+        let mut cnf: Cnf = Cnf::new();
+
+        sequential_exactly(&mut cnf, &[], 1);
+
+        let clauses: &[Vec<Lit>] = cnf.clauses();
+
+        assert_eq!(clauses.len(), 1);
+        assert_eq!(clauses[0].len(), 0);
     }
 }

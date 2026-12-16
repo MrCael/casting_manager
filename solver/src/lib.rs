@@ -8,7 +8,7 @@ mod cnf;
 mod sat;
 mod wasm;
 
-pub use cardinality::{sequential_at_least, sequential_at_most};
+pub use cardinality::{sequential_at_least, sequential_at_most, sequential_exactly};
 pub use cnf::{Clause, Cnf, Lit, Var};
 pub use sat::{BatsatSolver, SolveResult, Solver};
 pub use wasm::greet;
