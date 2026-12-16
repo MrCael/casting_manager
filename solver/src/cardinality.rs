@@ -1,17 +1,33 @@
 use crate::{Cnf, Lit, Var};
 
-pub fn sequential_at_most(cnf: &mut Cnf, inputs: &[Lit], k: usize) -> Option<()> {
-    if inputs.len() > k {
-        let width = k + 1;
-        let seq_vars: Vec<Vec<Var>> = (0..inputs.len())
-            .map(|i| {
-                (0..width.min(i + 1))
-                    .map(|_| cnf.new_var())
-                    .collect::<Option<Vec<Var>>>()
-            })
-            .collect::<Option<Vec<Vec<Var>>>>()?;
+fn gen_seq_vars(cnf: &mut Cnf, n: usize, k: usize) -> Option<Vec<Vec<Var>>> {
+    (0..n)
+        .map(|i| {
+            (0..k.min(i + 1))
+                .map(|_| cnf.new_var())
+                .collect::<Option<Vec<Var>>>()
+        })
+        .collect::<Option<Vec<Vec<Var>>>>()
+}
 
-        for i in 0..inputs.len() {
+pub fn sequential_at_most(cnf: &mut Cnf, inputs: &[Lit], k: usize) -> Option<()> {
+    let n: usize = inputs.len();
+
+    // If there are no inputs, we get Unsat
+    if n == 0 {
+        cnf.add_clause(vec![]);
+    // If none can be true, we negate all inputs
+    } else if k == 0 {
+        for lit in inputs {
+            cnf.add_clause(vec![lit.negate()]);
+        }
+    // If we have less variables than the max allowed, we don't need to add any clauses
+    // If we have more variables than the max allowed, we need to add clauses to enforce the cardinality constraint
+    } else if n > k {
+        let width = k + 1;
+        let seq_vars: Vec<Vec<Var>> = gen_seq_vars(cnf, n, width)?;
+
+        for i in 0..n {
             // Rule 1: Start counting
             cnf.add_clause(vec![inputs[i].negate(), Lit::positive(seq_vars[i][0])]);
 
@@ -36,7 +52,7 @@ pub fn sequential_at_most(cnf: &mut Cnf, inputs: &[Lit], k: usize) -> Option<()>
         }
 
         // Rule 4: The final count must be at most k
-        cnf.add_clause(vec![Lit::negative(seq_vars[inputs.len() - 1][k])]);
+        cnf.add_clause(vec![Lit::negative(seq_vars[n - 1][k])]);
     }
 
     // Return Some(()) to indicate success
@@ -44,22 +60,24 @@ pub fn sequential_at_most(cnf: &mut Cnf, inputs: &[Lit], k: usize) -> Option<()>
     Some(())
 }
 
-pub fn sequential_at_least(_cnf: &mut Cnf, _inputs: &[Lit], _k: usize) -> Option<()> {
-    // code
-
-    Some(())
-}
-
-pub fn sequential_exactly(_cnf: &mut Cnf, _inputs: &[Lit], _k: usize) -> Option<()> {
-    // code
-
-    Some(())
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::{Cnf, Lit, Var};
+
+    #[test]
+    fn get_seq_vars_returns_correct_dimensions() {
+        let mut cnf: Cnf = Cnf::new();
+        let n: usize = 5;
+        let k: usize = 3;
+        let seq_vars: Vec<Vec<Var>> = gen_seq_vars(&mut cnf, n, k).expect("variable allocation");
+
+        assert_eq!(seq_vars.len(), n);
+
+        for (i, row) in seq_vars.iter().enumerate() {
+            assert_eq!(row.len(), k.min(i + 1));
+        }
+    }
 
     #[test]
     fn sequential_at_most_generates_correct_clauses_three_inputs() {
@@ -128,11 +146,11 @@ mod tests {
     }
 
     #[test]
-    fn sequential_at_most_generates_no_clauses_when_inputs_are_empty() {
+    fn sequential_at_most_generates_one_unsat_clause_when_inputs_are_empty() {
         let mut cnf: Cnf = Cnf::new();
 
         sequential_at_most(&mut cnf, &[], 1);
 
-        assert_eq!(cnf.clauses().len(), 0);
+        assert_eq!(cnf.clauses().len(), 1);
     }
 }
