@@ -3,10 +3,12 @@
 //! Encodes a show's casting and running-order rules as CNF and solves them
 //! with weighted `MaxSAT`. Compiled to WebAssembly and run in a Web Worker.
 
+mod cardinality;
 mod cnf;
 mod sat;
 mod wasm;
 
+pub use cardinality::{sequential_at_least, sequential_at_most, sequential_exactly};
 pub use cnf::{Clause, Cnf, Lit, Var};
 pub use sat::{BatsatSolver, SolveResult, Solver};
 pub use wasm::greet;
