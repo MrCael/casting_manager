@@ -16,7 +16,7 @@ impl Var {
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 pub struct Lit {
     var: Var,
-    negated: bool,
+    positive: bool,
 }
 
 impl Lit {
@@ -25,14 +25,17 @@ impl Lit {
     pub const fn positive(var: Var) -> Self {
         Self {
             var,
-            negated: false,
+            positive: true,
         }
     }
 
     /// Creates the negative literal `!x`.
     #[must_use]
     pub const fn negative(var: Var) -> Self {
-        Self { var, negated: true }
+        Self {
+            var,
+            positive: false,
+        }
     }
 
     /// Returns the variable used by this literal.
@@ -43,8 +46,8 @@ impl Lit {
 
     /// Returns true when this literal is negated.
     #[must_use]
-    pub const fn is_negated(self) -> bool {
-        self.negated
+    pub const fn is_positive(self) -> bool {
+        self.positive
     }
 
     /// Returns the opposite literal: `x` becomes `!x`, and vice versa.
@@ -52,7 +55,7 @@ impl Lit {
     pub const fn negate(self) -> Self {
         Self {
             var: self.var,
-            negated: !self.negated,
+            positive: !self.positive,
         }
     }
 }
@@ -132,10 +135,10 @@ mod tests {
         let negative: Lit = Lit::negative(var);
 
         assert_eq!(positive.var(), var);
-        assert!(!positive.is_negated());
+        assert!(positive.is_positive());
 
         assert_eq!(negative.var(), var);
-        assert!(negative.is_negated());
+        assert!(!negative.is_positive());
     }
 
     #[test]
@@ -145,7 +148,7 @@ mod tests {
         let negative: Lit = positive.negate();
 
         assert_eq!(negative.var(), var);
-        assert!(negative.is_negated());
+        assert!(!negative.is_positive());
         assert_eq!(negative.negate(), positive);
     }
 

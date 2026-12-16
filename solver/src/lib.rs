@@ -4,9 +4,11 @@
 //! with weighted `MaxSAT`. Compiled to WebAssembly and run in a Web Worker.
 
 mod cnf;
+mod sat;
 mod wasm;
 
 pub use cnf::{Clause, Cnf, Lit, Var};
+pub use sat::{BatsatSolver, SolveResult, Solver};
 pub use wasm::greet;
 
 /// Returns this crate's version, as set in `Cargo.toml`.
