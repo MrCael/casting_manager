@@ -111,7 +111,7 @@ impl Cnf {
         self.is_unsat = true;
     }
 
-	#[must_use]
+    #[must_use]
     pub fn is_unsat(&self) -> &bool {
         &self.is_unsat
     }
