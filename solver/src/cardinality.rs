@@ -22,7 +22,7 @@ pub fn sequential_at_most(cnf: &mut Cnf, inputs: &[Lit], k: usize) -> Option<()>
         for lit in inputs {
             cnf.add_clause(vec![lit.negate()]);
         }
-    // If we have less variables than the max allowed, we don't need to add any clauses
+    // If we have less than or equal to variables than the max allowed, we don't need to add any clauses
     // If we have more variables than the max allowed, we need to add clauses to enforce the cardinality constraint
     } else if n > k {
         let width = k + 1;
@@ -71,6 +71,51 @@ pub fn sequential_at_least(cnf: &mut Cnf, inputs: &[Lit], k: usize) -> Option<()
 
     let negated: Vec<Lit> = inputs.iter().map(|lit: &Lit| lit.negate()).collect();
     sequential_at_most(cnf, &negated, max_negated)
+}
+
+#[allow(dead_code, reason = "This function will be implemented later")]
+fn at_least_explicit(cnf: &mut Cnf, inputs: &[Lit], k: usize) -> Option<()> {
+    let n: usize = inputs.len();
+
+    // If we need at least 0, we don't need to do anything
+    // If we have the least number of allowed variables, all must be true
+    if n == k {
+        for lit in inputs {
+            cnf.add_clause(vec![*lit]);
+        }
+    // If we need more variables than we have, we get Unsat
+    } else if n < k {
+        cnf.add_clause(vec![]);
+    // If we have more variables than the least number allowed, we need more conditions
+    } else if n > k && k > 0 {
+        let seq_vars: Vec<Vec<Var>> = gen_seq_vars(cnf, n, k)?;
+
+        for (i, row) in seq_vars.iter().enumerate() {
+            for (j, &s) in row.iter().enumerate() {
+                // Condition 1: NOT s_i_j OR x_i OR s_{i-1}_j
+                let mut clause: Vec<Lit> = vec![Lit::negative(s), inputs[i]];
+
+                // If the cell above the current cell exists, add it to the condition
+                if let Some(&prev) = i.checked_sub(1).and_then(|r: usize| seq_vars[r].get(j)) {
+                    clause.push(Lit::positive(prev));
+                }
+
+                cnf.add_clause(clause);
+
+                // Condition 2: NOT s_i_j OR s_{i-1}_{j-1}  (j = 0 is vacuous)
+                if j > 0 {
+                    cnf.add_clause(vec![
+                        Lit::negative(s),
+                        Lit::positive(seq_vars[i - 1][j - 1]),
+                    ]);
+                }
+            }
+        }
+
+        cnf.add_clause(vec![Lit::positive(seq_vars[n - 1][k - 1])]);
+    }
+
+    Some(())
 }
 
 pub fn sequential_exactly(cnf: &mut Cnf, inputs: &[Lit], k: usize) -> Option<()> {
