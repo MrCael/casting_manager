@@ -83,6 +83,7 @@ impl VarAllocator {
 pub struct Cnf {
     variables: VarAllocator,
     clauses: Vec<Clause>,
+    is_unsat: bool,
 }
 
 impl Cnf {
@@ -102,6 +103,17 @@ impl Cnf {
     /// Adds a clause to the formula.
     pub fn add_clause(&mut self, clause: Clause) {
         self.clauses.push(clause);
+    }
+
+    /// Adds an Unsat clause.
+    pub fn make_unsat(&mut self) {
+        self.add_clause(vec![]);
+        self.is_unsat = true;
+    }
+
+	#[must_use]
+    pub fn is_unsat(&self) -> &bool {
+        &self.is_unsat
     }
 
     /// Returns the number of variables allocated by this formula.

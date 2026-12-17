@@ -15,8 +15,7 @@ pub fn sequential_at_most(cnf: &mut Cnf, inputs: &[Lit], k: usize) -> Option<()>
 
     // If there are no inputs, we get Unsat
     if n == 0 {
-        cnf.add_clause(vec![]);
-        return None;
+        cnf.make_unsat();
     // If none can be true, we negate all inputs
     } else if k == 0 {
         for lit in inputs {
@@ -65,8 +64,8 @@ pub fn sequential_at_least(cnf: &mut Cnf, inputs: &[Lit], k: usize) -> Option<()
     let n: usize = inputs.len();
 
     let Some(max_negated) = n.checked_sub(k) else {
-        cnf.add_clause(vec![]);
-        return None;
+        cnf.make_unsat();
+        return Some(());
     };
 
     let negated: Vec<Lit> = inputs.iter().map(|lit: &Lit| lit.negate()).collect();
@@ -77,15 +76,16 @@ pub fn sequential_at_least(cnf: &mut Cnf, inputs: &[Lit], k: usize) -> Option<()
 fn at_least_explicit(cnf: &mut Cnf, inputs: &[Lit], k: usize) -> Option<()> {
     let n: usize = inputs.len();
 
+    // If we have no variables or we need more variables than we have, we get Unsat
+    if n == 0 || n < k {
+        cnf.make_unsat();
+    }
     // If we need at least 0, we don't need to do anything
     // If we have the least number of allowed variables, all must be true
     if n == k {
         for lit in inputs {
             cnf.add_clause(vec![*lit]);
         }
-    // If we need more variables than we have, we get Unsat
-    } else if n < k {
-        cnf.add_clause(vec![]);
     // If we have more variables than the least number allowed, we need more conditions
     } else if n > k && k > 0 {
         let seq_vars: Vec<Vec<Var>> = gen_seq_vars(cnf, n, k)?;
@@ -120,7 +120,12 @@ fn at_least_explicit(cnf: &mut Cnf, inputs: &[Lit], k: usize) -> Option<()> {
 
 pub fn sequential_exactly(cnf: &mut Cnf, inputs: &[Lit], k: usize) -> Option<()> {
     sequential_at_most(cnf, inputs, k)?;
-    sequential_at_least(cnf, inputs, k)
+
+    if !cnf.is_unsat() {
+        return sequential_at_least(cnf, inputs, k);
+    }
+
+    Some(())
 }
 
 #[cfg(test)]
@@ -373,6 +378,87 @@ mod tests {
         let mut cnf: Cnf = Cnf::new();
 
         sequential_exactly(&mut cnf, &[], 1);
+
+        let clauses: &[Vec<Lit>] = cnf.clauses();
+
+        assert_eq!(clauses.len(), 1);
+        assert_eq!(clauses[0].len(), 0);
+    }
+
+    #[test]
+    fn at_least_explicit_generates_correct_clauses_three_inputs() {
+        let mut cnf: Cnf = Cnf::new();
+        let x: Var = cnf.new_var().expect("variable allocation");
+        let y: Var = cnf.new_var().expect("variable allocation");
+        let z: Var = cnf.new_var().expect("variable allocation");
+
+        at_least_explicit(
+            &mut cnf,
+            &[Lit::positive(x), Lit::positive(y), Lit::positive(z)],
+            2,
+        );
+
+        assert_eq!(cnf.clauses().len(), 8);
+    }
+
+    #[test]
+    #[allow(
+        clippy::many_single_char_names,
+        reason = "short names are clear for SAT variables in tests"
+    )]
+    fn at_least_explicit_generates_correct_clauses_five_inputs() {
+        let mut cnf: Cnf = Cnf::new();
+        let v: Var = cnf.new_var().expect("variable allocation");
+        let w: Var = cnf.new_var().expect("variable allocation");
+        let x: Var = cnf.new_var().expect("variable allocation");
+        let y: Var = cnf.new_var().expect("variable allocation");
+        let z: Var = cnf.new_var().expect("variable allocation");
+
+        at_least_explicit(
+            &mut cnf,
+            &[
+                Lit::positive(v),
+                Lit::positive(w),
+                Lit::positive(x),
+                Lit::positive(y),
+                Lit::positive(z),
+            ],
+            3,
+        );
+
+        assert_eq!(cnf.clauses().len(), 20);
+    }
+
+    #[test]
+    fn at_least_explicit_generates_n_clauses_when_inputs_equal_k() {
+        let mut cnf: Cnf = Cnf::new();
+        let x: Var = cnf.new_var().expect("variable allocation");
+        let y: Var = cnf.new_var().expect("variable allocation");
+
+        at_least_explicit(&mut cnf, &[Lit::positive(x), Lit::positive(y)], 2);
+
+        assert_eq!(cnf.clauses().len(), 2);
+    }
+
+    #[test]
+    fn at_least_explicit_generates_one_unsat_clause_when_inputs_are_fewer_than_k() {
+        let mut cnf: Cnf = Cnf::new();
+        let x: Var = cnf.new_var().expect("variable allocation");
+        let y: Var = cnf.new_var().expect("variable allocation");
+
+        at_least_explicit(&mut cnf, &[Lit::positive(x), Lit::positive(y)], 3);
+
+        let clauses: &[Vec<Lit>] = cnf.clauses();
+
+        assert_eq!(clauses.len(), 1);
+        assert_eq!(clauses[0].len(), 0);
+    }
+
+    #[test]
+    fn at_least_explicit_generates_one_unsat_clause_when_inputs_are_empty() {
+        let mut cnf: Cnf = Cnf::new();
+
+        at_least_explicit(&mut cnf, &[], 1);
 
         let clauses: &[Vec<Lit>] = cnf.clauses();
 
