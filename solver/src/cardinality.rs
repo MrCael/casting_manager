@@ -24,8 +24,7 @@ pub fn sequential_at_most(cnf: &mut Cnf, inputs: &[Lit], k: usize) -> Option<()>
     // If we have less than or equal to variables than the max allowed, we don't need to add any clauses
     // If we have more variables than the max allowed, we need to add clauses to enforce the cardinality constraint
     } else if n > k {
-        let width = k + 1;
-        let seq_vars: Vec<Vec<Var>> = gen_seq_vars(cnf, n, width)?;
+        let seq_vars: Vec<Vec<Var>> = gen_seq_vars(cnf, n, k)?;
 
         for i in 0..n {
             // Rule 1: Start counting
@@ -51,8 +50,11 @@ pub fn sequential_at_most(cnf: &mut Cnf, inputs: &[Lit], k: usize) -> Option<()>
             }
         }
 
-        // Rule 4: The final count must be at most k
-        cnf.add_clause(vec![Lit::negative(seq_vars[n - 1][k])]);
+        // Rule 4: We can't have seen our number already and have another one true
+        cnf.add_clause(vec![
+            Lit::negative(seq_vars[n - 2][k - 1]),
+            inputs[n - 1].negate(),
+        ]);
     }
 
     // Return Some(()) to indicate success
@@ -160,7 +162,7 @@ mod tests {
             2,
         );
 
-        assert_eq!(cnf.clauses().len(), 10);
+        assert_eq!(cnf.clauses().len(), 9);
     }
 
     #[test]
@@ -188,7 +190,7 @@ mod tests {
             3,
         );
 
-        assert_eq!(cnf.clauses().len(), 25);
+        assert_eq!(cnf.clauses().len(), 22);
     }
 
     #[test]
@@ -238,7 +240,7 @@ mod tests {
             2,
         );
 
-        assert_eq!(cnf.clauses().len(), 9);
+        assert_eq!(cnf.clauses().len(), 6);
     }
 
     #[test]
@@ -266,7 +268,7 @@ mod tests {
             3,
         );
 
-        assert_eq!(cnf.clauses().len(), 22);
+        assert_eq!(cnf.clauses().len(), 17);
     }
 
     #[test]
@@ -317,7 +319,7 @@ mod tests {
             2,
         );
 
-        assert_eq!(cnf.clauses().len(), 19);
+        assert_eq!(cnf.clauses().len(), 15);
     }
 
     #[test]
@@ -345,7 +347,7 @@ mod tests {
             3,
         );
 
-        assert_eq!(cnf.clauses().len(), 47);
+        assert_eq!(cnf.clauses().len(), 39);
     }
 
     #[test]
