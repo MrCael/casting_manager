@@ -10,6 +10,26 @@ fn gen_seq_vars(cnf: &mut Cnf, n: usize, k: usize) -> Option<Vec<Vec<Var>>> {
         .collect::<Option<Vec<Vec<Var>>>>()
 }
 
+#[allow(dead_code, reason = "This function will be implemented later")]
+fn calc_at_most_explicit_variables(n: usize, k: usize) -> usize {
+    // I think there might be some issues with overflow in cases with large numbers
+    (k * n) - ((k * k) / 2) - (k / 2) - (k % 2)
+}
+
+#[allow(dead_code, reason = "This function will be implemented later")]
+fn calc_at_most_explicit_clauses(n: usize, k: usize) -> usize {
+    // I think there might be some issues with overflow in cases with large numbers
+    (2 * k * n) - (2 * k) - (k * k) + 1
+}
+
+#[allow(dead_code, reason = "This function will be implemented later")]
+fn calc_at_most_explicit_cost(n: usize, k: usize) -> usize {
+    // I think there might be some issues with overflow in cases with large numbers
+
+    // TODO: Add scalars to account for influence of each term on runtime if needed
+    calc_at_most_explicit_variables(n, k) + calc_at_most_explicit_clauses(n, k)
+}
+
 pub fn sequential_at_most(cnf: &mut Cnf, inputs: &[Lit], k: usize) -> Option<()> {
     let n: usize = inputs.len();
 
@@ -466,5 +486,29 @@ mod tests {
 
         assert_eq!(clauses.len(), 1);
         assert_eq!(clauses[0].len(), 0);
+    }
+
+    #[test]
+    fn calc_at_most_explicit_variables_generates_accurate_numbers() {
+        assert_eq!(calc_at_most_explicit_variables(5, 2), 7);
+        assert_eq!(calc_at_most_explicit_variables(9, 5), 30);
+        assert_eq!(calc_at_most_explicit_variables(20, 10), 145);
+        assert_eq!(calc_at_most_explicit_variables(28, 20), 350);
+    }
+
+    #[test]
+    fn calc_at_most_explicit_clauses_generates_accurate_numbers() {
+        assert_eq!(calc_at_most_explicit_clauses(5, 2), 13);
+        assert_eq!(calc_at_most_explicit_clauses(9, 5), 56);
+        assert_eq!(calc_at_most_explicit_clauses(20, 10), 281);
+        assert_eq!(calc_at_most_explicit_clauses(28, 20), 681);
+    }
+
+    #[test]
+    fn calc_at_most_explicit_cost_generates_accurate_numbers() {
+        assert_eq!(calc_at_most_explicit_cost(5, 2), 20);
+        assert_eq!(calc_at_most_explicit_cost(9, 5), 86);
+        assert_eq!(calc_at_most_explicit_cost(20, 10), 426);
+        assert_eq!(calc_at_most_explicit_cost(28, 20), 1031);
     }
 }
