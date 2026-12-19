@@ -178,7 +178,7 @@ mod tests {
 
             let seq_vars: Vec<Vec<Var>> =
                 gen_seq_vars(&mut cnf, *n - 1, *k).expect("sequence variable allocation");
-				
+
             let num_seq_vars: usize = seq_vars.iter().flatten().collect::<Vec<_>>().len();
 
             sequential_at_most_explicit(&mut cnf, &inputs, &seq_vars)
