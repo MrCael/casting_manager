@@ -25,8 +25,8 @@ Each **stage** centers on one part of the project. Each **sub-stage** is one com
 
 Goal: a deployed page where Solve returns one casting and one running order for a hard-coded sample show.
 
-- [ ] 1.1 CNF builder: variable allocator, clause type, literal helpers
-- [ ] 1.2 `Solver` trait and batsat backend; solve toy CNFs (SAT and UNSAT)
+- [x] 1.1 CNF builder: variable allocator, clause type, literal helpers
+- [x] 1.2 `Solver` trait and batsat backend; solve toy CNFs (SAT and UNSAT)
 - [ ] 1.3 Cardinality encodings (sequential counter, totalizer), proptested against brute force
 - [ ] 1.4 Minimal problem model (dancers, dances, slots) in Rust with serde, a Zod mirror in `shared/`, and type generation with ts-rs/tsify
 - [ ] 1.5 Casting variables `x[dancer][dance]` + **H9** cast size (single cast)
