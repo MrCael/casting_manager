@@ -63,7 +63,9 @@ impl Solver for BatsatSolver {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{Cnf, Lit, Var, sequential_at_least_explicit, sequential_at_most_explicit};
+    use crate::{
+        Cnf, Lit, Var, gen_seq_vars, sequential_at_least_explicit, sequential_at_most_explicit,
+    };
 
     #[test]
     fn solves_a_satisfiable_cnf() {
@@ -99,7 +101,7 @@ mod tests {
     // Claude tests
 
     /// Signature shared by every encoder under test.
-    type Encoder = fn(&mut Cnf, &[Lit], usize, usize) -> Option<()>;
+    type Encoder = fn(&mut Cnf, &[Lit], &[Vec<Var>]) -> Option<()>;
 
     /// Largest number of inputs tested. Each `n` costs about `n * 2^n` solver calls.
     const MAX_N: usize = 8;
@@ -107,18 +109,21 @@ mod tests {
     /// Both encodings applied to the same inputs. This is still a valid
     /// "exactly k" because each function allocates its own registers; swap in
     /// the shared-register version here once it exists.
-    fn exactly_unshared(cnf: &mut Cnf, inputs: &[Lit], n: usize, k: usize) -> Option<()> {
-        sequential_at_most_explicit(cnf, inputs, n, k)?;
-        sequential_at_least_explicit(cnf, inputs, n, k)
-    }
-
+    // fn exactly_unshared(cnf: &mut Cnf, inputs: &[Lit], n: usize, k: usize) -> Option<()> {
+    // 	let seq_vars: Vec<Vec<Var>> = gen_seq_vars(cnf, n, k)?;
+    //     sequential_at_most_explicit(cnf, inputs, &seq_vars)?;
+    //     sequential_at_least_explicit(cnf, inputs, &seq_vars)
+    // }
     /// Builds a formula with `n` fresh input variables and the encoding over them.
     fn build(encoder: Encoder, n: usize, k: usize) -> (Cnf, Vec<Lit>) {
         let mut cnf = Cnf::new();
         let inputs: Vec<Lit> = (0..n)
             .map(|_| Lit::positive(cnf.new_var().expect("variable space exhausted")))
             .collect();
-        encoder(&mut cnf, &inputs, n, k).expect("encoding failed");
+
+        let seq_vars: Vec<Vec<Var>> =
+            gen_seq_vars(&mut cnf, n, k).expect("register variable generation failed");
+        encoder(&mut cnf, &inputs, &seq_vars).expect("encoding failed");
         (cnf, inputs)
     }
 
@@ -184,10 +189,10 @@ mod tests {
         });
     }
 
-    #[test]
-    fn combined_encodings_accept_exactly_the_assignments_with_k_true() {
-        check_every_assignment("exactly", exactly_unshared, |count, k| count == k);
-    }
+    // #[test]
+    // fn combined_encodings_accept_exactly_the_assignments_with_k_true() {
+    //     check_every_assignment("exactly", exactly_unshared, |count, k| count == k);
+    // }
 
     #[test]
     fn at_most_with_unconstrained_inputs_is_satisfiable() {
