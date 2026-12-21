@@ -38,7 +38,6 @@ fn negated_inputs(inputs: &[Lit]) -> Vec<Lit> {
         .collect::<Vec<Lit>>()
 }
 
-#[allow(dead_code, reason = "This function will be implemented later")]
 pub fn sequential_at_most_explicit(
     cnf: &mut Cnf,
     inputs: &[Lit],
@@ -79,7 +78,6 @@ pub fn sequential_at_most_explicit(
     Some(())
 }
 
-#[allow(dead_code, reason = "This function will be implemented later")]
 pub fn sequential_at_least_explicit(
     cnf: &mut Cnf,
     inputs: &[Lit],
@@ -115,15 +113,11 @@ pub fn sequential_at_least_explicit(
     Some(())
 }
 
-#[allow(dead_code, reason = "This function will be implemented later")]
 pub fn sequential_at_most(cnf: &mut Cnf, inputs: &[Lit], k: usize) -> Option<()> {
     let n: usize = inputs.len();
 
-    // If there are no inputs, we get Unsat
-    if n == 0 {
-        cnf.make_unsat();
     // If none can be true, we negate all inputs
-    } else if k == 0 {
+    if k == 0 {
         for lit in inputs {
             cnf.add_clause(vec![lit.negate()]);
         }
@@ -144,12 +138,11 @@ pub fn sequential_at_most(cnf: &mut Cnf, inputs: &[Lit], k: usize) -> Option<()>
     Some(())
 }
 
-#[allow(dead_code, reason = "This function will be implemented later")]
 pub fn sequential_at_least(cnf: &mut Cnf, inputs: &[Lit], k: usize) -> Option<()> {
     let n: usize = inputs.len();
 
-    // If we have no variables or we need more variables than we have, we get Unsat
-    if n == 0 || n < k {
+    // If we have no variables and need some or we need more variables than we have, we get Unsat
+    if (n == 0 && k > 0) || n < k {
         cnf.make_unsat();
     }
     // If we need at least 0, we don't need to do anything
@@ -293,16 +286,6 @@ mod tests {
     }
 
     #[test]
-    fn sequential_at_most_generates_one_unsat_clause_when_inputs_are_empty() {
-        let mut cnf: Cnf = Cnf::new();
-
-        sequential_at_most(&mut cnf, &[], 1);
-
-        assert_eq!(cnf.clauses().len(), 1);
-        assert!(cnf.is_unsat());
-    }
-
-    #[test]
     fn sequential_at_least_gives_correct_results() {
         for (n, k, expected) in &[(5, 4, 13), (9, 7, 37), (21, 4, 127), (28, 5, 217)] {
             let mut cnf: Cnf = Cnf::new();
@@ -334,16 +317,6 @@ mod tests {
         let y: Var = cnf.new_var().expect("variable allocation");
 
         sequential_at_least(&mut cnf, &[Lit::positive(x), Lit::positive(y)], 3);
-
-        assert_eq!(cnf.clauses().len(), 1);
-        assert!(cnf.is_unsat());
-    }
-
-    #[test]
-    fn sequential_at_least_generates_one_unsat_clause_when_inputs_are_empty() {
-        let mut cnf: Cnf = Cnf::new();
-
-        sequential_at_least(&mut cnf, &[], 1);
 
         assert_eq!(cnf.clauses().len(), 1);
         assert!(cnf.is_unsat());
@@ -398,5 +371,215 @@ mod tests {
 
         assert_eq!(clauses.len(), 1);
         assert_eq!(clauses[0].len(), 0);
+    }
+
+    use std::collections::BTreeSet;
+
+    use crate::sat::{BatsatSolver, SolveResult, Solver};
+
+    /// Signature shared by the three public encoders.
+    type Encoder = fn(&mut Cnf, &[Lit], usize) -> Option<()>;
+
+    /// Largest number of inputs for the truth-table tests (about `(n + 3) * 2^n` solves per `n`).
+    const MAX_N: usize = 9;
+
+    /// Largest number of inputs for the model-counting test.
+    const MAX_N_MODELS: usize = 8;
+
+    /// Largest number of inputs for the cost tests, which never call the solver.
+    const MAX_N_COST: usize = 60;
+
+    /// Builds a formula with `n` fresh input variables and applies `encoder` to them.
+    fn build(encoder: Encoder, n: usize, k: usize) -> (Cnf, Vec<Lit>) {
+        let mut cnf = Cnf::new();
+        let inputs: Vec<Lit> = (0..n)
+            .map(|_| Lit::positive(cnf.new_var().expect("variable space exhausted")))
+            .collect();
+        encoder(&mut cnf, &inputs, k).expect("encoding failed");
+        (cnf, inputs)
+    }
+
+    /// Returns true if `model` makes every clause of `cnf` true.
+    fn satisfies(cnf: &Cnf, model: &[bool]) -> bool {
+        cnf.clauses().iter().all(|clause| {
+            clause
+                .iter()
+                .any(|lit| model[lit.var().index() as usize] == lit.is_positive())
+        })
+    }
+
+    /// For every `n` in `0..=MAX_N`, every `k` in `0..=n + 2` (so `k > n` is
+    /// covered) and every assignment to the inputs, checks that the solver
+    /// agrees with `allowed(count, k)`, where `count` is how many inputs are true.
+    fn check_every_assignment(name: &str, encoder: Encoder, allowed: fn(usize, usize) -> bool) {
+        let solver = BatsatSolver;
+
+        for n in 0..=MAX_N {
+            for k in 0..=(n + 2) {
+                let (cnf, inputs) = build(encoder, n, k);
+
+                for mask in 0..(1_u32 << n) {
+                    // Pin every input to its value in this assignment.
+                    let mut pinned = cnf.clone();
+                    for (i, &input) in inputs.iter().enumerate() {
+                        let value = (mask >> i) & 1 == 1;
+                        pinned.add_clause(vec![if value { input } else { input.negate() }]);
+                    }
+
+                    let count = mask.count_ones() as usize;
+                    let context = format!("{name}: n={n}, k={k}, inputs={mask:0n$b}");
+
+                    match solver.solve(&pinned) {
+                        SolveResult::Sat(model) => {
+                            assert!(allowed(count, k), "{context}: expected UNSAT, got SAT");
+                            assert!(
+                                satisfies(&pinned, &model),
+                                "{context}: solver model violates a clause"
+                            );
+                        }
+                        SolveResult::Unsat => {
+                            assert!(!allowed(count, k), "{context}: expected SAT, got UNSAT");
+                        }
+                        SolveResult::Unknown => panic!("{context}: solver returned Unknown"),
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn at_most_matches_truth_table() {
+        check_every_assignment("at_most", sequential_at_most, |count, k| count <= k);
+    }
+
+    #[test]
+    fn at_least_matches_truth_table() {
+        check_every_assignment("at_least", sequential_at_least, |count, k| count >= k);
+    }
+
+    #[test]
+    fn exactly_matches_truth_table() {
+        check_every_assignment("exactly", sequential_exactly, |count, k| count == k);
+    }
+
+    // ---- Model counting: registers must be uniquely determined by the inputs ----
+
+    fn binomial(n: u64, k: u64) -> u64 {
+        if k > n {
+            return 0;
+        }
+
+        (0..k).fold(1, |acc, i| acc * (n - i) / (i + 1))
+    }
+
+    /// Counts the models of `cnf` over ALL of its variables (inputs and
+    /// registers) by blocking each model found. Stops early past `limit`.
+    fn count_models(cnf: &Cnf, limit: u64) -> u64 {
+        if *cnf.is_unsat() {
+            return 0;
+        }
+        let vars: BTreeSet<Var> = cnf
+            .clauses()
+            .iter()
+            .flatten()
+            .map(|lit| lit.var())
+            .collect();
+        assert_eq!(
+            vars.len() as u64,
+            cnf.variable_count(),
+            "a variable appears in no clause, so model counting would be unsound"
+        );
+
+        let solver = BatsatSolver;
+        let mut cnf = cnf.clone();
+        let mut count = 0;
+
+        while let SolveResult::Sat(model) = solver.solve(&cnf) {
+            count += 1;
+            if count > limit {
+                break;
+            }
+            let blocking = vars
+                .iter()
+                .map(|&var| {
+                    let lit = Lit::positive(var);
+                    if model[var.index() as usize] {
+                        lit.negate()
+                    } else {
+                        lit
+                    }
+                })
+                .collect();
+            cnf.add_clause(blocking);
+        }
+        count
+    }
+
+    #[test]
+    fn exactly_has_one_model_per_satisfying_input_assignment() {
+        // If the registers are fully determined by the inputs, the number of
+        // models over inputs AND registers is exactly C(n, k).
+        for n in 0..=MAX_N_MODELS {
+            for k in 0..=(n + 2) {
+                let (cnf, _) = build(sequential_exactly, n, k);
+                let expected = binomial(n as u64, k as u64);
+                let actual = count_models(&cnf, expected);
+                assert_eq!(actual, expected, "exactly: n={n}, k={k}");
+            }
+        }
+    }
+
+    // ---- Cost: each encoder must pick the cheaper of its two encodings ----
+
+    /// Cost of one encoder call: new variables plus clauses, excluding the inputs.
+    fn cost(encoder: Encoder, n: usize, k: usize) -> usize {
+        let (cnf, _) = build(encoder, n, k);
+        (usize::try_from(cnf.variable_count()).expect("converting u64 to usize") - n)
+            + cnf.clauses().len()
+    }
+
+    #[test]
+    fn at_most_picks_the_cheaper_encoding() {
+        for n in 2..=MAX_N_COST {
+            for k in 1..n {
+                let direct = 3 * k * (n - k) + k + n;
+                let inverse = 3 * k * (n - k) + 3 * n - 4 * k;
+                assert_eq!(
+                    cost(sequential_at_most, n, k),
+                    direct.min(inverse),
+                    "at_most: n={n}, k={k}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn at_least_picks_the_cheaper_encoding() {
+        for n in 2..=MAX_N_COST {
+            for k in 1..n {
+                let direct = 3 * k * (n - k) + 4 * k - n;
+                let inverse = 3 * k * (n - k) + 2 * n - k;
+                assert_eq!(
+                    cost(sequential_at_least, n, k),
+                    direct.min(inverse),
+                    "at_least: n={n}, k={k}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn exactly_picks_the_cheaper_encoding() {
+        for n in 2..=MAX_N_COST {
+            for k in 1..n {
+                let direct = 5 * k * (n - k) + 4 * k;
+                let inverse = 5 * k * (n - k) + 4 * (n - k);
+                assert_eq!(
+                    cost(sequential_exactly, n, k),
+                    direct.min(inverse),
+                    "exactly: n={n}, k={k}"
+                );
+            }
+        }
     }
 }
