@@ -27,7 +27,7 @@ Goal: a deployed page where Solve returns one casting and one running order for 
 
 - [x] 1.1 CNF builder: variable allocator, clause type, literal helpers
 - [x] 1.2 `Solver` trait and batsat backend; solve toy CNFs (SAT and UNSAT)
-- [ ] 1.3 Cardinality encodings (sequential counter), proptested against brute force
+- [x] 1.3 Cardinality encodings (sequential counter); proptest against a direct cardinality oracle plus exhaustive truth-table checks for small inputs
 - [ ] 1.4 Minimal problem model (dancers, dances, slots) in Rust with serde, a Zod mirror in `shared/`, and type generation with ts-rs/tsify
 - [ ] 1.5 Casting variables `x[dancer][dance]` + **H9** cast size (single cast)
 - [ ] 1.6 Order variables `pos[piece][slot]` as a permutation; every piece placed once (**H3**, all pieces required for now)

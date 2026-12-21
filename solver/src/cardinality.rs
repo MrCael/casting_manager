@@ -365,6 +365,7 @@ mod tests {
     use std::collections::BTreeSet;
 
     use crate::sat::{BatsatSolver, SolveResult, Solver};
+    use proptest::prelude::*;
 
     /// Signature shared by the three public encoders.
     type Encoder = fn(&mut Cnf, &[Lit], u64) -> Option<()>;
@@ -401,23 +402,26 @@ mod tests {
     /// covered) and every assignment to the inputs, checks that the solver
     /// agrees with `allowed(count, k)`, where `count` is how many inputs are true.
     fn check_every_assignment(name: &str, encoder: Encoder, allowed: fn(u64, u64) -> bool) {
-        let solver = BatsatSolver;
+        let solver: BatsatSolver = BatsatSolver;
 
         for n in 0..=MAX_N {
             for k in 0..=(n + 2) {
                 let (cnf, inputs) = build(encoder, n, k);
 
+                // mask is an integer that, in binary, represents the value of each input to the cnf
                 for mask in 0..(1_u32 << n) {
                     // Pin every input to its value in this assignment.
-                    let mut pinned = cnf.clone();
+                    let mut pinned: Cnf = cnf.clone();
+
+                    // Add a unit clause for each generated input value to ensure those are the values the solver assigns to them
                     for (i, &input) in inputs.iter().enumerate() {
-                        let value = (mask >> i) & 1 == 1;
+                        let value: bool = (mask >> i) & 1 == 1;
                         pinned.add_clause(vec![if value { input } else { input.negate() }]);
                     }
 
-                    let count = u64::from(mask.count_ones());
-                    let p = usize::try_from(n).expect("variable cast");
-                    let context = format!("{name}: n={n}, k={k}, inputs={mask:0p$b}");
+                    let count: u64 = u64::from(mask.count_ones());
+                    let p: usize = usize::try_from(n).expect("variable cast");
+                    let context: String = format!("{name}: n={n}, k={k}, inputs={mask:0p$b}");
 
                     match solver.solve(&pinned) {
                         SolveResult::Sat(model) => {
@@ -434,6 +438,66 @@ mod tests {
                     }
                 }
             }
+        }
+    }
+
+    /// Generates input assignments and cardinality bounds, including bounds
+    /// larger than the input count.
+    fn cardinality_cases() -> impl Strategy<Value = (Vec<bool>, u64)> {
+        prop::collection::vec(any::<bool>(), 0..=64).prop_flat_map(|inputs| {
+            let largest_k = inputs.len() as u64 + 2;
+            (Just(inputs), 0..=largest_k)
+        })
+    }
+
+    /// Checks whether an encoded constraint can extend a pinned input
+    /// assignment to values for all of its sequential-counter variables.
+    fn encoded_assignment_is_sat(
+        inputs: &[bool],
+        k: u64,
+        encoder: Encoder,
+    ) -> Result<bool, String> {
+        let mut cnf = Cnf::new();
+        let literals: Vec<Lit> = (0..inputs.len())
+            .map(|_| Lit::positive(cnf.new_var().expect("variable allocation")))
+            .collect();
+        encoder(&mut cnf, &literals, k).expect("sequential-counter variable allocation");
+
+        // Add a unit clause for each generated input value to ensure those are the values the solver assigns to them
+        for (&value, &literal) in inputs.iter().zip(&literals) {
+            cnf.add_clause(vec![if value { literal } else { literal.negate() }]);
+        }
+
+        match BatsatSolver.solve(&cnf) {
+            SolveResult::Sat(model) if satisfies(&cnf, &model) => Ok(true),
+            SolveResult::Sat(_) => Err("solver returned a model that violates the CNF".to_owned()),
+            SolveResult::Unsat => Ok(false),
+            SolveResult::Unknown => Err("solver returned Unknown".to_owned()),
+        }
+    }
+
+    proptest! {
+        #![proptest_config(ProptestConfig { cases: 256, .. ProptestConfig::default() })]
+
+        #[test]
+        fn at_most_matches_generated_assignments((inputs, k) in cardinality_cases()) {
+            let count = inputs.iter().filter(|&&value| value).count() as u64;
+            let expected = count <= k;
+            prop_assert_eq!(encoded_assignment_is_sat(&inputs, k, at_most), Ok(expected));
+        }
+
+        #[test]
+        fn at_least_matches_generated_assignments((inputs, k) in cardinality_cases()) {
+            let count = inputs.iter().filter(|&&value| value).count() as u64;
+            let expected = count >= k;
+            prop_assert_eq!(encoded_assignment_is_sat(&inputs, k, at_least), Ok(expected));
+        }
+
+        #[test]
+        fn exactly_matches_generated_assignments((inputs, k) in cardinality_cases()) {
+            let count = inputs.iter().filter(|&&value| value).count() as u64;
+            let expected = count == k;
+            prop_assert_eq!(encoded_assignment_is_sat(&inputs, k, exactly), Ok(expected));
         }
     }
 
@@ -468,31 +532,36 @@ mod tests {
         if *cnf.is_unsat() {
             return 0;
         }
+
         let vars: BTreeSet<Var> = cnf
             .clauses()
             .iter()
             .flatten()
             .map(|lit| lit.var())
             .collect();
+
         assert_eq!(
             vars.len() as u64,
             cnf.variable_count(),
             "a variable appears in no clause, so model counting would be unsound"
         );
 
-        let solver = BatsatSolver;
-        let mut cnf = cnf.clone();
-        let mut count = 0;
+        let solver: BatsatSolver = BatsatSolver;
+        let mut cnf: Cnf = cnf.clone();
+        let mut count: u64 = 0;
 
         while let SolveResult::Sat(model) = solver.solve(&cnf) {
             count += 1;
+
             if count > limit {
                 break;
             }
+
             let blocking = vars
                 .iter()
                 .map(|&var| {
                     let lit = Lit::positive(var);
+
                     if model[var.index() as usize] {
                         lit.negate()
                     } else {
@@ -500,8 +569,10 @@ mod tests {
                     }
                 })
                 .collect();
+
             cnf.add_clause(blocking);
         }
+
         count
     }
 
