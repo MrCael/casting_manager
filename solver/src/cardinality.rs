@@ -13,7 +13,7 @@ use crate::{Cnf, Lit, Var};
 /// The shifted table whill represents integersup to the condition number with columns,
 /// But it represents each variable being counted on diagonals pointing up and to the right.
 /// The clauses in each function that uses this generated table accounts for that shift in their calculation.
-pub fn gen_seq_vars(cnf: &mut Cnf, n: usize, k: usize) -> Option<Vec<Vec<Var>>> {
+pub fn gen_seq_vars(cnf: &mut Cnf, n: u64, k: u64) -> Option<Vec<Vec<Var>>> {
     (0..=(n - k))
         .map(|_| (0..k).map(|_| cnf.new_var()).collect::<Option<Vec<Var>>>())
         .collect::<Option<Vec<Vec<Var>>>>()
@@ -38,13 +38,9 @@ fn negated_inputs(inputs: &[Lit]) -> Vec<Lit> {
         .collect::<Vec<Lit>>()
 }
 
-pub fn sequential_at_most_explicit(
-    cnf: &mut Cnf,
-    inputs: &[Lit],
-    seq_vars: &[Vec<Var>],
-) -> Option<()> {
-    let n: usize = inputs.len();
-    let k: usize = seq_vars[0].len();
+pub fn sequential_at_most_explicit(cnf: &mut Cnf, inputs: &[Lit], seq_vars: &[Vec<Var>]) {
+    let n: u64 = inputs.len() as u64;
+    let k: u64 = seq_vars[0].len() as u64;
 
     for (i, row) in seq_vars.iter().enumerate() {
         for (j, &s) in row.iter().enumerate() {
@@ -69,20 +65,14 @@ pub fn sequential_at_most_explicit(
             // Condition 3:
             // Standard Table - NOT s[i-1][k] OR NOT x[i]
             // Adjusted Table - NOT s[i][k] OR NOT x[i+j+1]
-            if i < n - k && j == k - 1 {
+            if (i as u64) < n - k && (j as u64) == k - 1 {
                 cnf.add_clause(vec![Lit::negative(s), inputs[i + j + 1].negate()]);
             }
         }
     }
-
-    Some(())
 }
 
-pub fn sequential_at_least_explicit(
-    cnf: &mut Cnf,
-    inputs: &[Lit],
-    seq_vars: &[Vec<Var>],
-) -> Option<()> {
+pub fn sequential_at_least_explicit(cnf: &mut Cnf, inputs: &[Lit], seq_vars: &[Vec<Var>]) {
     for (i, row) in seq_vars.iter().enumerate() {
         for (j, &s) in row.iter().enumerate() {
             // Condition 1:
@@ -105,16 +95,17 @@ pub fn sequential_at_least_explicit(
         }
     }
 
+    let last_row: usize = seq_vars.len() - 1;
+    let last_col: usize = seq_vars[0].len() - 1;
+
     // Condition 3:
     // Standard Table - s[n][k]
     // Adjusted Table - s[n-k][k]
-    cnf.add_clause(vec![Lit::positive(*seq_vars.last()?.last()?)]);
-
-    Some(())
+    cnf.add_clause(vec![Lit::positive(seq_vars[last_row][last_col])]);
 }
 
-pub fn sequential_at_most(cnf: &mut Cnf, inputs: &[Lit], k: usize) -> Option<()> {
-    let n: usize = inputs.len();
+pub fn sequential_at_most(cnf: &mut Cnf, inputs: &[Lit], k: u64) -> Option<()> {
+    let n: u64 = inputs.len() as u64;
 
     // If none can be true, we negate all inputs
     if k == 0 {
@@ -125,12 +116,12 @@ pub fn sequential_at_most(cnf: &mut Cnf, inputs: &[Lit], k: usize) -> Option<()>
     } else if n > k {
         if 5 * k < 2 * n {
             let seq_vars: Vec<Vec<Var>> = gen_seq_vars(cnf, n, k)?;
-            sequential_at_most_explicit(cnf, inputs, &seq_vars)?;
+            sequential_at_most_explicit(cnf, inputs, &seq_vars);
         } else {
             let seq_vars: Vec<Vec<Var>> = gen_seq_vars(cnf, n, n - k)?;
             let negated: Vec<Lit> = negated_inputs(inputs);
 
-            sequential_at_least_explicit(cnf, &negated, &seq_vars)?;
+            sequential_at_least_explicit(cnf, &negated, &seq_vars);
         }
     }
     // If we have less than or equal to variables than the max allowed, we don't need to add any clauses
@@ -138,8 +129,8 @@ pub fn sequential_at_most(cnf: &mut Cnf, inputs: &[Lit], k: usize) -> Option<()>
     Some(())
 }
 
-pub fn sequential_at_least(cnf: &mut Cnf, inputs: &[Lit], k: usize) -> Option<()> {
-    let n: usize = inputs.len();
+pub fn sequential_at_least(cnf: &mut Cnf, inputs: &[Lit], k: u64) -> Option<()> {
+    let n: u64 = inputs.len() as u64;
 
     // If we have no variables and need some or we need more variables than we have, we get Unsat
     if (n == 0 && k > 0) || n < k {
@@ -157,19 +148,19 @@ pub fn sequential_at_least(cnf: &mut Cnf, inputs: &[Lit], k: usize) -> Option<()
             let seq_vars: Vec<Vec<Var>> = gen_seq_vars(cnf, n, n - k)?;
             let negated: Vec<Lit> = negated_inputs(inputs);
 
-            sequential_at_most_explicit(cnf, &negated, &seq_vars)?;
+            sequential_at_most_explicit(cnf, &negated, &seq_vars);
         } else {
             let seq_vars: Vec<Vec<Var>> = gen_seq_vars(cnf, n, k)?;
 
-            sequential_at_least_explicit(cnf, inputs, &seq_vars)?;
+            sequential_at_least_explicit(cnf, inputs, &seq_vars);
         }
     }
 
     Some(())
 }
 
-pub fn sequential_exactly(cnf: &mut Cnf, inputs: &[Lit], k: usize) -> Option<()> {
-    let n: usize = inputs.len();
+pub fn sequential_exactly(cnf: &mut Cnf, inputs: &[Lit], k: u64) -> Option<()> {
+    let n: u64 = inputs.len() as u64;
 
     if n < k {
         cnf.make_unsat();
@@ -190,8 +181,8 @@ pub fn sequential_exactly(cnf: &mut Cnf, inputs: &[Lit], k: usize) -> Option<()>
             negated_inputs(inputs)
         };
 
-        sequential_at_most_explicit(cnf, &used_inputs, &seq_vars)?;
-        sequential_at_least_explicit(cnf, &used_inputs, &seq_vars)?;
+        sequential_at_most_explicit(cnf, &used_inputs, &seq_vars);
+        sequential_at_least_explicit(cnf, &used_inputs, &seq_vars);
     }
 
     Some(())
@@ -205,12 +196,12 @@ mod tests {
     #[test]
     fn gen_seq_vars_returns_correct_dimensions() {
         let mut cnf: Cnf = Cnf::new();
-        let n: usize = 5;
-        let k: usize = 1;
+        let n: u64 = 5;
+        let k: u64 = 1;
         let seq_vars: Vec<Vec<Var>> = gen_seq_vars(&mut cnf, n, k).expect("variable allocation");
 
-        assert_eq!(seq_vars.len(), n - k + 1);
-        assert_eq!(seq_vars[0].len(), k);
+        assert_eq!(seq_vars.len() as u64, n - k + 1);
+        assert_eq!(seq_vars[0].len() as u64, k);
     }
 
     #[test]
@@ -224,8 +215,7 @@ mod tests {
             let seq_vars: Vec<Vec<Var>> =
                 gen_seq_vars(&mut cnf, *n, *k).expect("sequence variable allocation");
 
-            sequential_at_most_explicit(&mut cnf, &inputs, &seq_vars)
-                .expect("calculate sequencing conditions");
+            sequential_at_most_explicit(&mut cnf, &inputs, &seq_vars);
 
             assert_eq!(cnf.clauses().len(), *expected);
         }
@@ -242,8 +232,7 @@ mod tests {
             let seq_vars: Vec<Vec<Var>> =
                 gen_seq_vars(&mut cnf, *n, *k).expect("sequence variable allocation");
 
-            sequential_at_least_explicit(&mut cnf, &inputs, &seq_vars)
-                .expect("calculate sequencing conditions");
+            sequential_at_least_explicit(&mut cnf, &inputs, &seq_vars);
 
             assert_eq!(cnf.clauses().len(), *expected);
         }
@@ -378,19 +367,19 @@ mod tests {
     use crate::sat::{BatsatSolver, SolveResult, Solver};
 
     /// Signature shared by the three public encoders.
-    type Encoder = fn(&mut Cnf, &[Lit], usize) -> Option<()>;
+    type Encoder = fn(&mut Cnf, &[Lit], u64) -> Option<()>;
 
     /// Largest number of inputs for the truth-table tests (about `(n + 3) * 2^n` solves per `n`).
-    const MAX_N: usize = 9;
+    const MAX_N: u64 = 9;
 
     /// Largest number of inputs for the model-counting test.
-    const MAX_N_MODELS: usize = 8;
+    const MAX_N_MODELS: u64 = 8;
 
     /// Largest number of inputs for the cost tests, which never call the solver.
-    const MAX_N_COST: usize = 60;
+    const MAX_N_COST: u64 = 60;
 
     /// Builds a formula with `n` fresh input variables and applies `encoder` to them.
-    fn build(encoder: Encoder, n: usize, k: usize) -> (Cnf, Vec<Lit>) {
+    fn build(encoder: Encoder, n: u64, k: u64) -> (Cnf, Vec<Lit>) {
         let mut cnf = Cnf::new();
         let inputs: Vec<Lit> = (0..n)
             .map(|_| Lit::positive(cnf.new_var().expect("variable space exhausted")))
@@ -411,7 +400,7 @@ mod tests {
     /// For every `n` in `0..=MAX_N`, every `k` in `0..=n + 2` (so `k > n` is
     /// covered) and every assignment to the inputs, checks that the solver
     /// agrees with `allowed(count, k)`, where `count` is how many inputs are true.
-    fn check_every_assignment(name: &str, encoder: Encoder, allowed: fn(usize, usize) -> bool) {
+    fn check_every_assignment(name: &str, encoder: Encoder, allowed: fn(u64, u64) -> bool) {
         let solver = BatsatSolver;
 
         for n in 0..=MAX_N {
@@ -426,8 +415,9 @@ mod tests {
                         pinned.add_clause(vec![if value { input } else { input.negate() }]);
                     }
 
-                    let count = mask.count_ones() as usize;
-                    let context = format!("{name}: n={n}, k={k}, inputs={mask:0n$b}");
+                    let count = u64::from(mask.count_ones());
+                    let p = usize::try_from(n).expect("variable cast");
+                    let context = format!("{name}: n={n}, k={k}, inputs={mask:0p$b}");
 
                     match solver.solve(&pinned) {
                         SolveResult::Sat(model) => {
@@ -522,7 +512,7 @@ mod tests {
         for n in 0..=MAX_N_MODELS {
             for k in 0..=(n + 2) {
                 let (cnf, _) = build(sequential_exactly, n, k);
-                let expected = binomial(n as u64, k as u64);
+                let expected = binomial(n, k);
                 let actual = count_models(&cnf, expected);
                 assert_eq!(actual, expected, "exactly: n={n}, k={k}");
             }
@@ -532,10 +522,9 @@ mod tests {
     // ---- Cost: each encoder must pick the cheaper of its two encodings ----
 
     /// Cost of one encoder call: new variables plus clauses, excluding the inputs.
-    fn cost(encoder: Encoder, n: usize, k: usize) -> usize {
+    fn cost(encoder: Encoder, n: u64, k: u64) -> u64 {
         let (cnf, _) = build(encoder, n, k);
-        (usize::try_from(cnf.variable_count()).expect("converting u64 to usize") - n)
-            + cnf.clauses().len()
+        (cnf.variable_count() - n) + (cnf.clauses().len() as u64)
     }
 
     #[test]
