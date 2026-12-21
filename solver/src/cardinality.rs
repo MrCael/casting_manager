@@ -38,7 +38,7 @@ fn negated_inputs(inputs: &[Lit]) -> Vec<Lit> {
         .collect::<Vec<Lit>>()
 }
 
-pub fn sequential_at_most_explicit(cnf: &mut Cnf, inputs: &[Lit], seq_vars: &[Vec<Var>]) {
+pub fn at_most_explicit(cnf: &mut Cnf, inputs: &[Lit], seq_vars: &[Vec<Var>]) {
     let n: u64 = inputs.len() as u64;
     let k: u64 = seq_vars[0].len() as u64;
 
@@ -72,7 +72,7 @@ pub fn sequential_at_most_explicit(cnf: &mut Cnf, inputs: &[Lit], seq_vars: &[Ve
     }
 }
 
-pub fn sequential_at_least_explicit(cnf: &mut Cnf, inputs: &[Lit], seq_vars: &[Vec<Var>]) {
+pub fn at_least_explicit(cnf: &mut Cnf, inputs: &[Lit], seq_vars: &[Vec<Var>]) {
     for (i, row) in seq_vars.iter().enumerate() {
         for (j, &s) in row.iter().enumerate() {
             // Condition 1:
@@ -104,7 +104,7 @@ pub fn sequential_at_least_explicit(cnf: &mut Cnf, inputs: &[Lit], seq_vars: &[V
     cnf.add_clause(vec![Lit::positive(seq_vars[last_row][last_col])]);
 }
 
-pub fn sequential_at_most(cnf: &mut Cnf, inputs: &[Lit], k: u64) -> Option<()> {
+pub fn at_most(cnf: &mut Cnf, inputs: &[Lit], k: u64) -> Option<()> {
     let n: u64 = inputs.len() as u64;
 
     // If none can be true, we negate all inputs
@@ -116,12 +116,12 @@ pub fn sequential_at_most(cnf: &mut Cnf, inputs: &[Lit], k: u64) -> Option<()> {
     } else if n > k {
         if 5 * k < 2 * n {
             let seq_vars: Vec<Vec<Var>> = gen_seq_vars(cnf, n, k)?;
-            sequential_at_most_explicit(cnf, inputs, &seq_vars);
+            at_most_explicit(cnf, inputs, &seq_vars);
         } else {
             let seq_vars: Vec<Vec<Var>> = gen_seq_vars(cnf, n, n - k)?;
             let negated: Vec<Lit> = negated_inputs(inputs);
 
-            sequential_at_least_explicit(cnf, &negated, &seq_vars);
+            at_least_explicit(cnf, &negated, &seq_vars);
         }
     }
     // If we have less than or equal to variables than the max allowed, we don't need to add any clauses
@@ -129,7 +129,7 @@ pub fn sequential_at_most(cnf: &mut Cnf, inputs: &[Lit], k: u64) -> Option<()> {
     Some(())
 }
 
-pub fn sequential_at_least(cnf: &mut Cnf, inputs: &[Lit], k: u64) -> Option<()> {
+pub fn at_least(cnf: &mut Cnf, inputs: &[Lit], k: u64) -> Option<()> {
     let n: u64 = inputs.len() as u64;
 
     // If we have no variables and need some or we need more variables than we have, we get Unsat
@@ -148,18 +148,18 @@ pub fn sequential_at_least(cnf: &mut Cnf, inputs: &[Lit], k: u64) -> Option<()> 
             let seq_vars: Vec<Vec<Var>> = gen_seq_vars(cnf, n, n - k)?;
             let negated: Vec<Lit> = negated_inputs(inputs);
 
-            sequential_at_most_explicit(cnf, &negated, &seq_vars);
+            at_most_explicit(cnf, &negated, &seq_vars);
         } else {
             let seq_vars: Vec<Vec<Var>> = gen_seq_vars(cnf, n, k)?;
 
-            sequential_at_least_explicit(cnf, inputs, &seq_vars);
+            at_least_explicit(cnf, inputs, &seq_vars);
         }
     }
 
     Some(())
 }
 
-pub fn sequential_exactly(cnf: &mut Cnf, inputs: &[Lit], k: u64) -> Option<()> {
+pub fn exactly(cnf: &mut Cnf, inputs: &[Lit], k: u64) -> Option<()> {
     let n: u64 = inputs.len() as u64;
 
     if n < k {
@@ -181,8 +181,8 @@ pub fn sequential_exactly(cnf: &mut Cnf, inputs: &[Lit], k: u64) -> Option<()> {
             negated_inputs(inputs)
         };
 
-        sequential_at_most_explicit(cnf, &used_inputs, &seq_vars);
-        sequential_at_least_explicit(cnf, &used_inputs, &seq_vars);
+        at_most_explicit(cnf, &used_inputs, &seq_vars);
+        at_least_explicit(cnf, &used_inputs, &seq_vars);
     }
 
     Some(())
@@ -205,7 +205,7 @@ mod tests {
     }
 
     #[test]
-    fn sequential_at_most_explicit_gives_correct_results() {
+    fn at_most_explicit_gives_correct_results() {
         for (n, k, expected) in &[(5, 1, 13), (9, 5, 49), (21, 4, 157), (28, 5, 258)] {
             let mut cnf: Cnf = Cnf::new();
             let inputs: Vec<Lit> = (0..*n)
@@ -215,14 +215,14 @@ mod tests {
             let seq_vars: Vec<Vec<Var>> =
                 gen_seq_vars(&mut cnf, *n, *k).expect("sequence variable allocation");
 
-            sequential_at_most_explicit(&mut cnf, &inputs, &seq_vars);
+            at_most_explicit(&mut cnf, &inputs, &seq_vars);
 
             assert_eq!(cnf.clauses().len(), *expected);
         }
     }
 
     #[test]
-    fn sequential_at_least_explicit_gives_correct_results() {
+    fn at_least_explicit_gives_correct_results() {
         for (n, k, expected) in &[(5, 1, 6), (9, 5, 46), (21, 4, 127), (28, 5, 217)] {
             let mut cnf: Cnf = Cnf::new();
             let inputs: Vec<Lit> = (0..*n)
@@ -232,117 +232,117 @@ mod tests {
             let seq_vars: Vec<Vec<Var>> =
                 gen_seq_vars(&mut cnf, *n, *k).expect("sequence variable allocation");
 
-            sequential_at_least_explicit(&mut cnf, &inputs, &seq_vars);
+            at_least_explicit(&mut cnf, &inputs, &seq_vars);
 
             assert_eq!(cnf.clauses().len(), *expected);
         }
     }
 
     #[test]
-    fn sequential_at_most_gives_correct_results() {
+    fn at_most_gives_correct_results() {
         for (n, k, expected) in &[(5, 4, 6), (9, 7, 25), (21, 4, 157), (28, 5, 258)] {
             let mut cnf: Cnf = Cnf::new();
             let inputs: Vec<Lit> = (0..*n)
                 .map(|_| Lit::positive(cnf.new_var().expect("variable allocation")))
                 .collect();
 
-            sequential_at_most(&mut cnf, &inputs, *k).expect("calculate sequencing conditions");
+            at_most(&mut cnf, &inputs, *k).expect("calculate sequencing conditions");
 
             assert_eq!(cnf.clauses().len(), *expected);
         }
     }
 
     #[test]
-    fn sequential_at_most_generates_no_clauses_when_inputs_equal_k() {
+    fn at_most_generates_no_clauses_when_inputs_equal_k() {
         let mut cnf: Cnf = Cnf::new();
         let x: Var = cnf.new_var().expect("variable allocation");
         let y: Var = cnf.new_var().expect("variable allocation");
 
-        sequential_at_most(&mut cnf, &[Lit::positive(x), Lit::positive(y)], 2);
+        at_most(&mut cnf, &[Lit::positive(x), Lit::positive(y)], 2);
 
         assert_eq!(cnf.clauses().len(), 0);
     }
 
     #[test]
-    fn sequential_at_most_generates_no_clauses_when_inputs_are_fewer_than_k() {
+    fn at_most_generates_no_clauses_when_inputs_are_fewer_than_k() {
         let mut cnf: Cnf = Cnf::new();
         let x: Var = cnf.new_var().expect("variable allocation");
         let y: Var = cnf.new_var().expect("variable allocation");
 
-        sequential_at_most(&mut cnf, &[Lit::positive(x), Lit::positive(y)], 3);
+        at_most(&mut cnf, &[Lit::positive(x), Lit::positive(y)], 3);
 
         assert_eq!(cnf.clauses().len(), 0);
     }
 
     #[test]
-    fn sequential_at_least_gives_correct_results() {
+    fn at_least_gives_correct_results() {
         for (n, k, expected) in &[(5, 4, 13), (9, 7, 37), (21, 4, 127), (28, 5, 217)] {
             let mut cnf: Cnf = Cnf::new();
             let inputs: Vec<Lit> = (0..*n)
                 .map(|_| Lit::positive(cnf.new_var().expect("variable allocation")))
                 .collect();
 
-            sequential_at_least(&mut cnf, &inputs, *k).expect("calculate sequencing conditions");
+            at_least(&mut cnf, &inputs, *k).expect("calculate sequencing conditions");
 
             assert_eq!(cnf.clauses().len(), *expected);
         }
     }
 
     #[test]
-    fn sequential_at_least_generates_n_clauses_when_inputs_equal_k() {
+    fn at_least_generates_n_clauses_when_inputs_equal_k() {
         let mut cnf: Cnf = Cnf::new();
         let x: Var = cnf.new_var().expect("variable allocation");
         let y: Var = cnf.new_var().expect("variable allocation");
 
-        sequential_at_least(&mut cnf, &[Lit::positive(x), Lit::positive(y)], 2);
+        at_least(&mut cnf, &[Lit::positive(x), Lit::positive(y)], 2);
 
         assert_eq!(cnf.clauses().len(), 2);
     }
 
     #[test]
-    fn sequential_at_least_generates_one_unsat_clause_when_inputs_are_fewer_than_k() {
+    fn at_least_generates_one_unsat_clause_when_inputs_are_fewer_than_k() {
         let mut cnf: Cnf = Cnf::new();
         let x: Var = cnf.new_var().expect("variable allocation");
         let y: Var = cnf.new_var().expect("variable allocation");
 
-        sequential_at_least(&mut cnf, &[Lit::positive(x), Lit::positive(y)], 3);
+        at_least(&mut cnf, &[Lit::positive(x), Lit::positive(y)], 3);
 
         assert_eq!(cnf.clauses().len(), 1);
         assert!(cnf.is_unsat());
     }
 
     #[test]
-    fn sequential_exactly_generates_correct_number_of_clauses() {
+    fn exactly_generates_correct_number_of_clauses() {
         for (n, k, expected) in &[(5, 4, 19), (9, 7, 62), (21, 4, 284), (28, 5, 475)] {
             let mut cnf: Cnf = Cnf::new();
             let inputs: Vec<Lit> = (0..*n)
                 .map(|_| Lit::positive(cnf.new_var().expect("variable allocation")))
                 .collect();
 
-            sequential_exactly(&mut cnf, &inputs, *k).expect("calculate sequencing conditions");
+            exactly(&mut cnf, &inputs, *k).expect("calculate sequencing conditions");
 
             assert_eq!(cnf.clauses().len(), *expected);
         }
     }
 
     #[test]
-    fn sequential_exactly_generates_n_clauses_when_inputs_equal_k() {
+    fn exactly_generates_n_clauses_when_inputs_equal_k() {
         let mut cnf: Cnf = Cnf::new();
         let x: Var = cnf.new_var().expect("variable allocation");
         let y: Var = cnf.new_var().expect("variable allocation");
 
-        sequential_exactly(&mut cnf, &[Lit::positive(x), Lit::positive(y)], 2);
+        exactly(&mut cnf, &[Lit::positive(x), Lit::positive(y)], 2);
 
         assert_eq!(cnf.clauses().len(), 2);
     }
 
     #[test]
-    fn sequential_exactly_generates_one_unsat_clause_when_inputs_are_fewer_than_k() {
+    fn exactly_generates_one_unsat_clause_when_inputs_are_fewer_than_k() {
         let mut cnf: Cnf = Cnf::new();
         let x: Var = cnf.new_var().expect("variable allocation");
         let y: Var = cnf.new_var().expect("variable allocation");
 
-        sequential_exactly(&mut cnf, &[Lit::positive(x), Lit::positive(y)], 3);
+        exactly(&mut cnf, &[Lit::positive(x), Lit::positive(y)], 3);
 
         let clauses: &[Vec<Lit>] = cnf.clauses();
 
@@ -351,10 +351,10 @@ mod tests {
     }
 
     #[test]
-    fn sequential_exactly_generates_one_unsat_clause_when_inputs_are_empty() {
+    fn exactly_generates_one_unsat_clause_when_inputs_are_empty() {
         let mut cnf: Cnf = Cnf::new();
 
-        sequential_exactly(&mut cnf, &[], 1);
+        exactly(&mut cnf, &[], 1);
 
         let clauses: &[Vec<Lit>] = cnf.clauses();
 
@@ -439,17 +439,17 @@ mod tests {
 
     #[test]
     fn at_most_matches_truth_table() {
-        check_every_assignment("at_most", sequential_at_most, |count, k| count <= k);
+        check_every_assignment("at_most", at_most, |count, k| count <= k);
     }
 
     #[test]
     fn at_least_matches_truth_table() {
-        check_every_assignment("at_least", sequential_at_least, |count, k| count >= k);
+        check_every_assignment("at_least", at_least, |count, k| count >= k);
     }
 
     #[test]
     fn exactly_matches_truth_table() {
-        check_every_assignment("exactly", sequential_exactly, |count, k| count == k);
+        check_every_assignment("exactly", exactly, |count, k| count == k);
     }
 
     // ---- Model counting: registers must be uniquely determined by the inputs ----
@@ -511,7 +511,7 @@ mod tests {
         // models over inputs AND registers is exactly C(n, k).
         for n in 0..=MAX_N_MODELS {
             for k in 0..=(n + 2) {
-                let (cnf, _) = build(sequential_exactly, n, k);
+                let (cnf, _) = build(exactly, n, k);
                 let expected = binomial(n, k);
                 let actual = count_models(&cnf, expected);
                 assert_eq!(actual, expected, "exactly: n={n}, k={k}");
@@ -534,7 +534,7 @@ mod tests {
                 let direct = 3 * k * (n - k) + k + n;
                 let inverse = 3 * k * (n - k) + 3 * n - 4 * k;
                 assert_eq!(
-                    cost(sequential_at_most, n, k),
+                    cost(at_most, n, k),
                     direct.min(inverse),
                     "at_most: n={n}, k={k}"
                 );
@@ -549,7 +549,7 @@ mod tests {
                 let direct = 3 * k * (n - k) + 4 * k - n;
                 let inverse = 3 * k * (n - k) + 2 * n - k;
                 assert_eq!(
-                    cost(sequential_at_least, n, k),
+                    cost(at_least, n, k),
                     direct.min(inverse),
                     "at_least: n={n}, k={k}"
                 );
@@ -564,7 +564,7 @@ mod tests {
                 let direct = 5 * k * (n - k) + 4 * k;
                 let inverse = 5 * k * (n - k) + 4 * (n - k);
                 assert_eq!(
-                    cost(sequential_exactly, n, k),
+                    cost(exactly, n, k),
                     direct.min(inverse),
                     "exactly: n={n}, k={k}"
                 );
