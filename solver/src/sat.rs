@@ -10,19 +10,17 @@ pub enum SolveResult {
 }
 
 pub trait Solver {
-    fn solve(&self, cnf: &Cnf) -> SolveResult;
+    fn solve(&self, cnf: &Cnf) -> Option<SolveResult>;
 }
 
 #[derive(Default)]
 pub struct BatsatSolver;
 
 impl Solver for BatsatSolver {
-    fn solve(&self, cnf: &Cnf) -> SolveResult {
-        // Batsat uses u32 variable indexes. Return Unknown if this CNF's
+    fn solve(&self, cnf: &Cnf) -> Option<SolveResult> {
+        // Batsat uses u64 variable indexes. Return Unknown if this CNF's
         // variable count cannot be represented by its API.
-        let Ok(variable_count) = u32::try_from(cnf.variable_count()) else {
-            return SolveResult::Unknown;
-        };
+        let variable_count: u64 = cnf.variable_count();
 
         let mut backend = BasicSolver::default();
 
@@ -32,17 +30,19 @@ impl Solver for BatsatSolver {
             .collect();
 
         for clause in cnf.clauses() {
-            let mut backend_clause: Vec<BatsatLit> = clause
+            let backend_clause: Option<Vec<BatsatLit>> = clause
                 .iter()
                 .map(|lit: &Lit| {
-                    let backend_var = variables[lit.var().index() as usize];
-                    BatsatLit::new(backend_var, lit.is_positive())
+                    let index: usize = usize::try_from(lit.var().index()).ok()?;
+                    let backend_var = variables.get(index).copied()?;
+                    Some(BatsatLit::new(backend_var, lit.is_positive()))
                 })
                 .collect();
+            let mut backend_clause: Vec<BatsatLit> = backend_clause?;
 
             // An empty clause is allowed by Cnf and means immediate UNSAT.
             if !backend.add_clause_reuse(&mut backend_clause) {
-                return SolveResult::Unsat;
+                return Some(SolveResult::Unsat);
             }
         }
 
@@ -52,10 +52,10 @@ impl Solver for BatsatSolver {
                     .iter()
                     .map(|&var| backend.value_var(var) == lbool::TRUE)
                     .collect();
-                SolveResult::Sat(model)
+                Some(SolveResult::Sat(model))
             }
-            result if result == lbool::FALSE => SolveResult::Unsat,
-            _ => SolveResult::Unknown,
+            result if result == lbool::FALSE => Some(SolveResult::Unsat),
+            _ => Some(SolveResult::Unknown),
         }
     }
 }
@@ -74,15 +74,19 @@ mod tests {
         cnf.add_clause(vec![Lit::positive(x), Lit::positive(y)]);
         cnf.add_clause(vec![Lit::negative(x)]);
 
-        let result = BatsatSolver.solve(&cnf);
+        let result = BatsatSolver.solve(&cnf).expect("solution");
 
         let SolveResult::Sat(model) = result else {
             panic!("expected SAT");
         };
 
         assert_eq!(model.len(), 2);
-        assert!(!model[x.index() as usize]);
-        assert!(model[y.index() as usize]);
+
+        let x_index: usize = usize::try_from(x.index()).expect("calculate index");
+        let y_index: usize = usize::try_from(y.index()).expect("calculate index");
+
+        assert!(!model.get(x_index).copied().expect("index into model"));
+        assert!(model.get(y_index).copied().expect("index into model"));
     }
 
     #[test]
@@ -93,6 +97,9 @@ mod tests {
         cnf.add_clause(vec![Lit::positive(x)]);
         cnf.add_clause(vec![Lit::negative(x)]);
 
-        assert_eq!(BatsatSolver.solve(&cnf), SolveResult::Unsat);
+        assert_eq!(
+            BatsatSolver.solve(&cnf).expect("solution"),
+            SolveResult::Unsat
+        );
     }
 }

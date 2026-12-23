@@ -2,12 +2,12 @@
 
 /// The identity of one Boolean variable.
 #[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
-pub struct Var(u32);
+pub struct Var(u64);
 
 impl Var {
     /// Returns this variable's zero-based index.
     #[must_use]
-    pub const fn index(self) -> u32 {
+    pub const fn index(self) -> u64 {
         self.0
     }
 }
@@ -70,9 +70,9 @@ struct VarAllocator {
 }
 
 impl VarAllocator {
-    /// Returns the next variable, or `None` if its ID cannot fit in a `u32`.
+    /// Returns the next variable, or `None` if its ID cannot fit in a `u64`.
     fn allocate(&mut self) -> Option<Var> {
-        let index: u32 = u32::try_from(self.next).ok()?;
+        let index: u64 = self.next;
         self.next = self.next.checked_add(1)?;
         Some(Var(index))
     }

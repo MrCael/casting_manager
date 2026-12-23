@@ -13,7 +13,7 @@ use crate::{Cnf, Lit, Var};
 /// The shifted table whill represents integersup to the condition number with columns,
 /// But it represents each variable being counted on diagonals pointing up and to the right.
 /// The clauses in each function that uses this generated table accounts for that shift in their calculation.
-pub fn gen_seq_vars(cnf: &mut Cnf, n: u64, k: u64) -> Option<Vec<Vec<Var>>> {
+fn gen_seq_vars(cnf: &mut Cnf, n: u64, k: u64) -> Option<Vec<Vec<Var>>> {
     (0..=(n - k))
         .map(|_| (0..k).map(|_| cnf.new_var()).collect::<Option<Vec<Var>>>())
         .collect::<Option<Vec<Vec<Var>>>>()
@@ -38,7 +38,7 @@ fn negated_inputs(inputs: &[Lit]) -> Vec<Lit> {
         .collect::<Vec<Lit>>()
 }
 
-pub fn at_most_explicit(cnf: &mut Cnf, inputs: &[Lit], seq_vars: &[Vec<Var>]) {
+fn at_most_explicit(cnf: &mut Cnf, inputs: &[Lit], seq_vars: &[Vec<Var>]) {
     let n: u64 = inputs.len() as u64;
     let k: u64 = seq_vars[0].len() as u64;
 
@@ -72,7 +72,7 @@ pub fn at_most_explicit(cnf: &mut Cnf, inputs: &[Lit], seq_vars: &[Vec<Var>]) {
     }
 }
 
-pub fn at_least_explicit(cnf: &mut Cnf, inputs: &[Lit], seq_vars: &[Vec<Var>]) {
+fn at_least_explicit(cnf: &mut Cnf, inputs: &[Lit], seq_vars: &[Vec<Var>]) {
     for (i, row) in seq_vars.iter().enumerate() {
         for (j, &s) in row.iter().enumerate() {
             // Condition 1:
@@ -392,9 +392,10 @@ mod tests {
     /// Returns true if `model` makes every clause of `cnf` true.
     fn satisfies(cnf: &Cnf, model: &[bool]) -> bool {
         cnf.clauses().iter().all(|clause| {
-            clause
-                .iter()
-                .any(|lit| model[lit.var().index() as usize] == lit.is_positive())
+            clause.iter().any(|lit| {
+                let index: usize = usize::try_from(lit.var().index()).expect("get model index");
+                model.get(index).copied().expect("index into model") == lit.is_positive()
+            })
         })
     }
 
@@ -423,7 +424,7 @@ mod tests {
                     let p: usize = usize::try_from(n).expect("variable cast");
                     let context: String = format!("{name}: n={n}, k={k}, inputs={mask:0p$b}");
 
-                    match solver.solve(&pinned) {
+                    match solver.solve(&pinned).expect("solution") {
                         SolveResult::Sat(model) => {
                             assert!(allowed(count, k), "{context}: expected UNSAT, got SAT");
                             assert!(
@@ -468,7 +469,7 @@ mod tests {
             cnf.add_clause(vec![if value { literal } else { literal.negate() }]);
         }
 
-        match BatsatSolver.solve(&cnf) {
+        match BatsatSolver.solve(&cnf).expect("solution") {
             SolveResult::Sat(model) if satisfies(&cnf, &model) => Ok(true),
             SolveResult::Sat(_) => Err("solver returned a model that violates the CNF".to_owned()),
             SolveResult::Unsat => Ok(false),
@@ -550,7 +551,7 @@ mod tests {
         let mut cnf: Cnf = cnf.clone();
         let mut count: u64 = 0;
 
-        while let SolveResult::Sat(model) = solver.solve(&cnf) {
+        while let SolveResult::Sat(model) = solver.solve(&cnf).expect("solution") {
             count += 1;
 
             if count > limit {
@@ -561,8 +562,9 @@ mod tests {
                 .iter()
                 .map(|&var| {
                     let lit = Lit::positive(var);
+                    let index: usize = usize::try_from(var.index()).expect("calculate index");
 
-                    if model[var.index() as usize] {
+                    if model.get(index).copied().expect("index into model") {
                         lit.negate()
                     } else {
                         lit

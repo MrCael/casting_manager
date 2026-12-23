@@ -4,6 +4,7 @@
 //! with weighted `MaxSAT`. Compiled to WebAssembly and run in a Web Worker.
 
 mod cardinality;
+mod casting;
 mod cnf;
 mod id;
 mod sat;
@@ -11,10 +12,11 @@ mod types;
 mod wasm;
 
 pub use cardinality::{at_least, at_most, exactly};
+pub use casting::encode_casting;
 pub use cnf::{Clause, Cnf, Lit, Var};
 pub use id::new_id;
 pub use sat::{BatsatSolver, SolveResult, Solver};
-pub use types::{Dance, Dancer, Show};
+pub use types::{Dance, Dancer, Gender, Show};
 pub use wasm::greet;
 
 /// Returns this crate's version, as set in `Cargo.toml`.
