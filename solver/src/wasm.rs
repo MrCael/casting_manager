@@ -20,7 +20,7 @@ mod tests {
 
     #[test]
     fn greet_includes_name_and_version() {
-        let message = greet("Casting Manager");
+        let message: String = greet("Casting Manager");
         assert!(message.contains("Casting Manager"));
         assert!(message.contains(crate::version()));
     }
