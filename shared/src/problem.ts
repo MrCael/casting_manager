@@ -19,6 +19,6 @@ export const danceSchema = z.object({
     id: z.bigint().nonnegative(),
     name: z.string(),
     length: z.bigint().nonnegative(),
-	min_cast: z.bigint().nonnegative(),
-	max_cast: z.bigint().nonnegative()
+    min_cast: z.bigint().nonnegative(),
+    max_cast: z.bigint().nonnegative(),
 });

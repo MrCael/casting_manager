@@ -29,8 +29,8 @@ Goal: a deployed page where Solve returns one casting and one running order for 
 - [x] 1.2 `Solver` trait and batsat backend; solve toy CNFs (SAT and UNSAT)
 - [x] 1.3 Cardinality encodings (sequential counter); proptest against a direct cardinality oracle plus exhaustive truth-table checks for small inputs
 - [x] 1.4 Minimal problem model (dancers, dances, slots) in Rust with serde, a Zod mirror in `shared/`, and type generation with ts-rs/tsify
-- [ ] 1.5 Casting variables `x[dancer][dance]` + **H9** cast size (single cast)
-- [ ] 1.6 Order variables `pos[piece][slot]` as a permutation; every piece placed once (**H3**, all pieces required for now)
+- [x] 1.5 Casting variables `x[dancer][dance]` + **H9** cast size (single cast)
+- [x] 1.6 Order variables `pos[piece][slot]` as a permutation; every piece placed once (**H3**, all pieces required for now)
 - [ ] 1.7 Decode a model into a `Result` (casting + order); hard-constraint verifier used in tests
 - [ ] 1.8 WASM entry point `solve(problem) -> result`
 - [ ] 1.9 Web Worker + Comlink wrapper around the WASM module

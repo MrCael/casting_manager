@@ -41,6 +41,7 @@ mod tests {
     use super::*;
     use crate::{BatsatSolver, Gender, SolveResult, Solver};
 
+    /// Generates a vec of dancers.
     fn dancers(count: usize) -> Vec<Dancer> {
         (0..count)
             .map(|index| {
@@ -66,16 +67,17 @@ mod tests {
         assert_eq!(casting.len(), dancer_count);
 
         let mut cnf: Cnf = Cnf::new();
-        let dancer_pool = dancers(dancer_count);
-        let dance_list = vec![Dance::new("test dance".to_owned(), 1, min_cast, max_cast)];
-        let casting_variables = encode_casting(&mut cnf, &dance_list, &dancer_pool)
+        let dancer_pool: Vec<Dancer> = dancers(dancer_count);
+        let dance_list: Vec<Dance> =
+            vec![Dance::new("test dance".to_owned(), 1, min_cast, max_cast)];
+        let casting_variables: Vec<Vec<Var>> = encode_casting(&mut cnf, &dance_list, &dancer_pool)
             .expect("casting variable allocation");
 
         assert_eq!(casting_variables.len(), 1);
         assert_eq!(casting_variables[0].len(), dancer_count);
 
         for (&is_cast, &variable) in casting.iter().zip(&casting_variables[0]) {
-            let literal = Lit::positive(variable);
+            let literal: Lit = Lit::positive(variable);
             cnf.add_clause(vec![if is_cast { literal } else { literal.negate() }]);
         }
 
