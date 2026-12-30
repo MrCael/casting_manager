@@ -6,6 +6,7 @@
 mod cardinality;
 mod casting;
 mod cnf;
+mod decoder;
 mod id;
 mod ordering;
 mod sat;
@@ -15,10 +16,11 @@ mod wasm;
 pub use cardinality::{at_least, at_most, exactly};
 pub use casting::encode_casting;
 pub use cnf::{Clause, Cnf, Lit, Var};
+pub use decoder::decode;
 pub use id::new_id;
 pub use ordering::encode_ordering;
 pub use sat::{BatsatSolver, SolveResult, Solver};
-pub use types::{Dance, Dancer, Gender, Show};
+pub use types::{CNFResult, Casting, Dance, Dancer, Gender, Show};
 pub use wasm::greet;
 
 /// Returns this crate's version, as set in `Cargo.toml`.

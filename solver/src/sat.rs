@@ -18,9 +18,9 @@ pub struct BatsatSolver;
 
 impl Solver for BatsatSolver {
     fn solve(&self, cnf: &Cnf) -> Option<SolveResult> {
-        // Batsat uses u64 variable indexes. Return Unknown if this CNF's
+        // Batsat uses u32 variable indexes. Return Unknown if this CNF's
         // variable count cannot be represented by its API.
-        let variable_count: u64 = cnf.variable_count();
+        let variable_count: u32 = cnf.variable_count();
 
         let mut backend = BasicSolver::default();
 

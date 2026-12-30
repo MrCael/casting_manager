@@ -13,7 +13,7 @@ use crate::{Cnf, Lit, Var};
 /// The shifted table whill represents integersup to the condition number with columns,
 /// But it represents each variable being counted on diagonals pointing up and to the right.
 /// The clauses in each function that uses this generated table accounts for that shift in their calculation.
-fn gen_seq_vars(cnf: &mut Cnf, n: u64, k: u64) -> Option<Vec<Vec<Var>>> {
+fn gen_seq_vars(cnf: &mut Cnf, n: usize, k: usize) -> Option<Vec<Vec<Var>>> {
     (0..=(n - k))
         .map(|_| (0..k).map(|_| cnf.new_var()).collect::<Option<Vec<Var>>>())
         .collect::<Option<Vec<Vec<Var>>>>()
@@ -39,8 +39,8 @@ fn negated_inputs(inputs: &[Lit]) -> Vec<Lit> {
 }
 
 fn at_most_explicit(cnf: &mut Cnf, inputs: &[Lit], seq_vars: &[Vec<Var>]) {
-    let n: u64 = inputs.len() as u64;
-    let k: u64 = seq_vars[0].len() as u64;
+    let n: usize = inputs.len();
+    let k: usize = seq_vars[0].len();
 
     for (i, row) in seq_vars.iter().enumerate() {
         for (j, &s) in row.iter().enumerate() {
@@ -65,7 +65,7 @@ fn at_most_explicit(cnf: &mut Cnf, inputs: &[Lit], seq_vars: &[Vec<Var>]) {
             // Condition 3:
             // Standard Table - NOT s[i-1][k] OR NOT x[i]
             // Adjusted Table - NOT s[i][k] OR NOT x[i+j+1]
-            if (i as u64) < n - k && (j as u64) == k - 1 {
+            if i < n - k && j == k - 1 {
                 cnf.add_clause(vec![Lit::negative(s), inputs[i + j + 1].negate()]);
             }
         }
@@ -104,8 +104,9 @@ fn at_least_explicit(cnf: &mut Cnf, inputs: &[Lit], seq_vars: &[Vec<Var>]) {
     cnf.add_clause(vec![Lit::positive(seq_vars[last_row][last_col])]);
 }
 
-pub fn at_most(cnf: &mut Cnf, inputs: &[Lit], k: u64) -> Option<()> {
-    let n: u64 = inputs.len() as u64;
+pub fn at_most(cnf: &mut Cnf, inputs: &[Lit], k: u32) -> Option<()> {
+    let n: usize = inputs.len();
+    let k: usize = usize::try_from(k).ok()?;
 
     // If none can be true, we negate all inputs
     if k == 0 {
@@ -129,8 +130,9 @@ pub fn at_most(cnf: &mut Cnf, inputs: &[Lit], k: u64) -> Option<()> {
     Some(())
 }
 
-pub fn at_least(cnf: &mut Cnf, inputs: &[Lit], k: u64) -> Option<()> {
-    let n: u64 = inputs.len() as u64;
+pub fn at_least(cnf: &mut Cnf, inputs: &[Lit], k: u32) -> Option<()> {
+    let n: usize = inputs.len();
+    let k: usize = usize::try_from(k).ok()?;
 
     // If we have no variables and need some or we need more variables than we have, we get Unsat
     if (n == 0 && k > 0) || n < k {
@@ -159,8 +161,9 @@ pub fn at_least(cnf: &mut Cnf, inputs: &[Lit], k: u64) -> Option<()> {
     Some(())
 }
 
-pub fn exactly(cnf: &mut Cnf, inputs: &[Lit], k: u64) -> Option<()> {
-    let n: u64 = inputs.len() as u64;
+pub fn exactly(cnf: &mut Cnf, inputs: &[Lit], k: u32) -> Option<()> {
+    let n: usize = inputs.len();
+    let k: usize = usize::try_from(k).ok()?;
 
     if n < k {
         cnf.make_unsat();
@@ -196,12 +199,12 @@ mod tests {
     #[test]
     fn gen_seq_vars_returns_correct_dimensions() {
         let mut cnf: Cnf = Cnf::new();
-        let n: u64 = 5;
-        let k: u64 = 1;
+        let n: usize = 5;
+        let k: usize = 1;
         let seq_vars: Vec<Vec<Var>> = gen_seq_vars(&mut cnf, n, k).expect("variable allocation");
 
-        assert_eq!(seq_vars.len() as u64, n - k + 1);
-        assert_eq!(seq_vars[0].len() as u64, k);
+        assert_eq!(seq_vars.len(), n - k + 1);
+        assert_eq!(seq_vars[0].len(), k);
     }
 
     #[test]
@@ -368,19 +371,19 @@ mod tests {
     use proptest::prelude::*;
 
     /// Signature shared by the three public encoders.
-    type Encoder = fn(&mut Cnf, &[Lit], u64) -> Option<()>;
+    type Encoder = fn(&mut Cnf, &[Lit], u32) -> Option<()>;
 
     /// Largest number of inputs for the truth-table tests (about `(n + 3) * 2^n` solves per `n`).
-    const MAX_N: u64 = 9;
+    const MAX_N: u32 = 9;
 
     /// Largest number of inputs for the model-counting test.
-    const MAX_N_MODELS: u64 = 8;
+    const MAX_N_MODELS: u32 = 8;
 
     /// Largest number of inputs for the cost tests, which never call the solver.
-    const MAX_N_COST: u64 = 60;
+    const MAX_N_COST: u32 = 60;
 
     /// Builds a formula with `n` fresh input variables and applies `encoder` to them.
-    fn build(encoder: Encoder, n: u64, k: u64) -> (Cnf, Vec<Lit>) {
+    fn build(encoder: Encoder, n: u32, k: u32) -> (Cnf, Vec<Lit>) {
         let mut cnf = Cnf::new();
         let inputs: Vec<Lit> = (0..n)
             .map(|_| Lit::positive(cnf.new_var().expect("variable space exhausted")))
@@ -402,7 +405,7 @@ mod tests {
     /// For every `n` in `0..=MAX_N`, every `k` in `0..=n + 2` (so `k > n` is
     /// covered) and every assignment to the inputs, checks that the solver
     /// agrees with `allowed(count, k)`, where `count` is how many inputs are true.
-    fn check_every_assignment(name: &str, encoder: Encoder, allowed: fn(u64, u64) -> bool) {
+    fn check_every_assignment(name: &str, encoder: Encoder, allowed: fn(u32, u32) -> bool) {
         let solver: BatsatSolver = BatsatSolver;
 
         for n in 0..=MAX_N {
@@ -420,7 +423,7 @@ mod tests {
                         pinned.add_clause(vec![if value { input } else { input.negate() }]);
                     }
 
-                    let count: u64 = u64::from(mask.count_ones());
+                    let count: u32 = mask.count_ones();
                     let p: usize = usize::try_from(n).expect("variable cast");
                     let context: String = format!("{name}: n={n}, k={k}, inputs={mask:0p$b}");
 
@@ -444,9 +447,9 @@ mod tests {
 
     /// Generates input assignments and cardinality bounds, including bounds
     /// larger than the input count.
-    fn cardinality_cases() -> impl Strategy<Value = (Vec<bool>, u64)> {
+    fn cardinality_cases() -> impl Strategy<Value = (Vec<bool>, usize)> {
         prop::collection::vec(any::<bool>(), 0..=64).prop_flat_map(|inputs| {
-            let largest_k = inputs.len() as u64 + 2;
+            let largest_k = inputs.len() + 2;
             (Just(inputs), 0..=largest_k)
         })
     }
@@ -455,13 +458,19 @@ mod tests {
     /// assignment to values for all of its sequential-counter variables.
     fn encoded_assignment_is_sat(
         inputs: &[bool],
-        k: u64,
+        k: usize,
         encoder: Encoder,
     ) -> Result<bool, String> {
+        let Ok(k) = u32::try_from(k) else {
+            return Err("k too large".to_owned());
+        };
+
         let mut cnf = Cnf::new();
+
         let literals: Vec<Lit> = (0..inputs.len())
             .map(|_| Lit::positive(cnf.new_var().expect("variable allocation")))
             .collect();
+
         encoder(&mut cnf, &literals, k).expect("sequential-counter variable allocation");
 
         // Add a unit clause for each generated input value to ensure those are the values the solver assigns to them
@@ -482,21 +491,21 @@ mod tests {
 
         #[test]
         fn at_most_matches_generated_assignments((inputs, k) in cardinality_cases()) {
-            let count = inputs.iter().filter(|&&value| value).count() as u64;
+            let count = inputs.iter().filter(|&&value| value).count();
             let expected = count <= k;
             prop_assert_eq!(encoded_assignment_is_sat(&inputs, k, at_most), Ok(expected));
         }
 
         #[test]
         fn at_least_matches_generated_assignments((inputs, k) in cardinality_cases()) {
-            let count = inputs.iter().filter(|&&value| value).count() as u64;
+            let count = inputs.iter().filter(|&&value| value).count();
             let expected = count >= k;
             prop_assert_eq!(encoded_assignment_is_sat(&inputs, k, at_least), Ok(expected));
         }
 
         #[test]
         fn exactly_matches_generated_assignments((inputs, k) in cardinality_cases()) {
-            let count = inputs.iter().filter(|&&value| value).count() as u64;
+            let count = inputs.iter().filter(|&&value| value).count();
             let expected = count == k;
             prop_assert_eq!(encoded_assignment_is_sat(&inputs, k, exactly), Ok(expected));
         }
@@ -519,7 +528,7 @@ mod tests {
 
     // ---- Model counting: registers must be uniquely determined by the inputs ----
 
-    fn binomial(n: u64, k: u64) -> u64 {
+    fn binomial(n: u32, k: u32) -> u32 {
         if k > n {
             return 0;
         }
@@ -529,7 +538,7 @@ mod tests {
 
     /// Counts the models of `cnf` over ALL of its variables (inputs and
     /// registers) by blocking each model found. Stops early past `limit`.
-    fn count_models(cnf: &Cnf, limit: u64) -> u64 {
+    fn count_models(cnf: &Cnf, limit: u32) -> u32 {
         if *cnf.is_unsat() {
             return 0;
         }
@@ -542,14 +551,14 @@ mod tests {
             .collect();
 
         assert_eq!(
-            vars.len() as u64,
+            u32::try_from(vars.len()).expect("convert length to u32"),
             cnf.variable_count(),
             "a variable appears in no clause, so model counting would be unsound"
         );
 
         let solver: BatsatSolver = BatsatSolver;
         let mut cnf: Cnf = cnf.clone();
-        let mut count: u64 = 0;
+        let mut count: u32 = 0;
 
         while let SolveResult::Sat(model) = solver.solve(&cnf).expect("solution") {
             count += 1;
@@ -595,9 +604,10 @@ mod tests {
     // ---- Cost: each encoder must pick the cheaper of its two encodings ----
 
     /// Cost of one encoder call: new variables plus clauses, excluding the inputs.
-    fn cost(encoder: Encoder, n: u64, k: u64) -> u64 {
+    fn cost(encoder: Encoder, n: u32, k: u32) -> u32 {
         let (cnf, _) = build(encoder, n, k);
-        (cnf.variable_count() - n) + (cnf.clauses().len() as u64)
+        (cnf.variable_count() - n)
+            + u32::try_from(cnf.clauses().len()).expect("convert lenth to u32")
     }
 
     #[test]

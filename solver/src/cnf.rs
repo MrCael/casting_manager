@@ -2,12 +2,12 @@
 
 /// The identity of one Boolean variable.
 #[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
-pub struct Var(u64);
+pub struct Var(u32);
 
 impl Var {
     /// Returns this variable's zero-based index.
     #[must_use]
-    pub const fn index(self) -> u64 {
+    pub const fn index(self) -> u32 {
         self.0
     }
 }
@@ -44,7 +44,7 @@ impl Lit {
         self.var
     }
 
-    /// Returns true when this literal is negated.
+    /// Returns true for a positive literal.
     #[must_use]
     pub const fn is_positive(self) -> bool {
         self.positive
@@ -66,13 +66,13 @@ pub type Clause = Vec<Lit>;
 /// Assigns a distinct, zero-based ID to each new Boolean variable.
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 struct VarAllocator {
-    next: u64,
+    next: u32,
 }
 
 impl VarAllocator {
-    /// Returns the next variable, or `None` if its ID cannot fit in a `u64`.
+    /// Returns the next variable, or `None` if its ID cannot fit in a `u32`.
     fn allocate(&mut self) -> Option<Var> {
-        let index: u64 = self.next;
+        let index: u32 = self.next;
         self.next = self.next.checked_add(1)?;
         Some(Var(index))
     }
@@ -118,7 +118,7 @@ impl Cnf {
 
     /// Returns the number of variables allocated by this formula.
     #[must_use]
-    pub fn variable_count(&self) -> u64 {
+    pub fn variable_count(&self) -> u32 {
         self.variables.next
     }
 

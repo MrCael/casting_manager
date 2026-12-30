@@ -60,8 +60,8 @@ mod tests {
     /// Pins the proposed cast and reports whether H9 accepts it.
     fn pinned_casting_is_satisfiable(
         dancer_count: usize,
-        min_cast: u64,
-        max_cast: u64,
+        min_cast: u32,
+        max_cast: u32,
         casting: &[bool],
     ) -> bool {
         assert_eq!(casting.len(), dancer_count);

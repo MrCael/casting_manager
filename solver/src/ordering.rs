@@ -2,7 +2,7 @@ use crate::{Cnf, Dance, Lit, Var, exactly};
 
 /// Allocates show order variables.
 ///
-/// Each row represents a dance, each column represents a slot, and each
+/// Each row represents a slot, each column represents a dance, and each
 /// variable is true when that dance is placed in that slot. The returned table
 /// can be used to decode the solver's model.
 pub fn encode_ordering(cnf: &mut Cnf, dances: &[Dance]) -> Option<Vec<Vec<Var>>> {
