@@ -11,6 +11,7 @@ mod id;
 mod ordering;
 mod sat;
 mod types;
+mod verifier;
 mod wasm;
 
 pub use cardinality::{at_least, at_most, exactly};
@@ -21,6 +22,7 @@ pub use id::new_id;
 pub use ordering::encode_ordering;
 pub use sat::{BatsatSolver, SolveResult, Solver};
 pub use types::{CNFResult, Casting, Dance, Dancer, Gender, Show};
+pub use verifier::{Violation, verify};
 pub use wasm::greet;
 
 /// Returns this crate's version, as set in `Cargo.toml`.

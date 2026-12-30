@@ -112,3 +112,6 @@ jobs:
 
             - name: Tests
               run: cargo test --locked
+
+            - name: Generated types are current
+              run: git diff --exit-code -- ../shared/src/generated
