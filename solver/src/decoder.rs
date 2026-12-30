@@ -117,8 +117,8 @@ mod tests {
         ];
 
         let dances: Vec<Dance> = vec![
-            Dance::new("Opener".to_owned(), 3, 0, 3),
-            Dance::new("Finale".to_owned(), 4, 0, 3),
+            Dance::new("Opener".to_owned(), 180, 0, 3),
+            Dance::new("Finale".to_owned(), 240, 0, 3),
         ];
 
         let mut cnf: Cnf = Cnf::new();

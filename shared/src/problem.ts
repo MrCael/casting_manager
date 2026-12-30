@@ -1,24 +1,40 @@
 import { z } from "zod";
+import type { Dance } from "./generated/Dance";
+import type { Dancer } from "./generated/Dancer";
+import type { Show } from "./generated/Show";
 
-export const showSchema = z.object({
-    id: z.bigint().nonnegative(),
-    name: z.string(),
-    dances: z.array(z.bigint().nonnegative()),
-    dancers: z.array(z.bigint().nonnegative()),
-});
+const u32 = z.uint32();
+const str = z.string().min(1);
+
+export const showSchema = z
+	.strictObject({
+		id: u32,
+		name: str,
+		dances: z.array(u32),
+		dancers: z.array(u32),
+	})
+	.refine((show) => show.dances.every((dance) => !show.dancers.includes(dance)), {
+		path: ["dances"],
+		error: "A dancer and a dance cannot share an id"
+	}) satisfies z.ZodType<Show>;
 
 export const genderSchema = z.enum(["Male", "Female"]);
 
-export const dancerSchema = z.object({
-    id: z.bigint().nonnegative(),
-    name: z.string(),
+export const dancerSchema = z.strictObject({
+    id: u32,
+    name: str,
     gender: genderSchema,
-});
+}) satisfies z.ZodType<Dancer>;
 
-export const danceSchema = z.object({
-    id: z.bigint().nonnegative(),
-    name: z.string(),
-    length: z.bigint().nonnegative(),
-    min_cast: z.bigint().nonnegative(),
-    max_cast: z.bigint().nonnegative(),
-});
+export const danceSchema = z
+    .strictObject({
+        id: u32,
+        name: str,
+        length_seconds: u32,
+        min_cast: u32,
+        max_cast: u32,
+    })
+    .refine((dance) => dance.min_cast <= dance.max_cast, {
+        path: ["max_cast"],
+        error: "Max cast must be at least min cast",
+    }) satisfies z.ZodType<Dance>;

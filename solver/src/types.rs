@@ -73,18 +73,18 @@ impl Dancer {
 pub struct Dance {
     id: u32,
     pub name: String,
-    pub length: u32,
+    pub length_seconds: u32,
     pub min_cast: u32,
     pub max_cast: u32,
 }
 
 impl Dance {
     #[must_use]
-    pub fn new(name: String, length: u32, min_cast: u32, max_cast: u32) -> Self {
+    pub fn new(name: String, length_seconds: u32, min_cast: u32, max_cast: u32) -> Self {
         Self {
             id: new_id(),
             name,
-            length,
+            length_seconds,
             min_cast,
             max_cast,
         }

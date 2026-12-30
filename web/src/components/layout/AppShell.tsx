@@ -1,17 +1,18 @@
 import { useState } from "react";
-import { DancerSchema, type Dancer } from "@casting-manager/shared";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { greet } from "@solver";
+import { dancerSchema } from "@casting-manager/shared";
+import type { Dancer } from "../../../../shared/src/generated/Dancer";
 
 const SECTIONS = ["Show", "Dancers", "Pieces", "Rules", "Results"] as const;
 type Section = (typeof SECTIONS)[number];
 
 // Validated once at load; throws if the sample is malformed
-const SAMPLE_DANCERS: Dancer[] = DancerSchema.array().parse([
-    { id: "d1", name: "Abigail" },
-    { id: "d2", name: "Ben" },
-    { id: "d3", name: "Connor" },
+const SAMPLE_DANCERS: Dancer[] = dancerSchema.array().parse([
+    { id: "0", name: "Abigail", gender: "Female" },
+    { id: "1", name: "Ben", gender: "Male" },
+    { id: "2", name: "Connor", gender: "Male" },
 ]);
 
 // Stage 0.7 smoke test: proves the Rust → WASM → React path works

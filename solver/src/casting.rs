@@ -69,7 +69,7 @@ mod tests {
         let mut cnf: Cnf = Cnf::new();
         let dancer_pool: Vec<Dancer> = dancers(dancer_count);
         let dance_list: Vec<Dance> =
-            vec![Dance::new("test dance".to_owned(), 1, min_cast, max_cast)];
+            vec![Dance::new("test dance".to_owned(), 60, min_cast, max_cast)];
         let casting_variables: Vec<Vec<Var>> = encode_casting(&mut cnf, &dance_list, &dancer_pool)
             .expect("casting variable allocation");
 

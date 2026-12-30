@@ -40,7 +40,7 @@ mod tests {
     /// Creates a vec of dances.
     fn dances(count: usize) -> Vec<Dance> {
         (0..count)
-            .map(|index: usize| Dance::new(format!("dance_{}", index + 1), 1, 4, 8))
+            .map(|index: usize| Dance::new(format!("dance_{}", index + 1), 60, 4, 8))
             .collect()
     }
 
