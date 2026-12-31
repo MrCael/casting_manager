@@ -539,7 +539,7 @@ mod tests {
     /// Counts the models of `cnf` over ALL of its variables (inputs and
     /// registers) by blocking each model found. Stops early past `limit`.
     fn count_models(cnf: &Cnf, limit: u32) -> u32 {
-        if *cnf.is_unsat() {
+        if cnf.is_unsat() {
             return 0;
         }
 

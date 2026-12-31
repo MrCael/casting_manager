@@ -21,7 +21,7 @@ pub use decoder::decode;
 pub use id::new_id;
 pub use ordering::encode_ordering;
 pub use sat::{BatsatSolver, SolveResult, Solver};
-pub use types::{CNFResult, Casting, Dance, Dancer, Gender, Show};
+pub use types::{CNFResult, Cast, Dance, Dancer, Gender, Show};
 pub use verifier::{Violation, verify};
 pub use wasm::greet;
 

@@ -7,16 +7,16 @@ const u32 = z.uint32();
 const str = z.string().min(1);
 
 export const showSchema = z
-	.strictObject({
-		id: u32,
-		name: str,
-		dances: z.array(u32),
-		dancers: z.array(u32),
-	})
-	.refine((show) => show.dances.every((dance) => !show.dancers.includes(dance)), {
-		path: ["dances"],
-		error: "A dancer and a dance cannot share an id"
-	}) satisfies z.ZodType<Show>;
+    .strictObject({
+        id: u32,
+        name: str,
+        dances: z.array(u32),
+        dancers: z.array(u32),
+    })
+    .refine((show) => show.dances.every((dance) => !show.dancers.includes(dance)), {
+        path: ["dances"],
+        error: "A dancer and a dance cannot share an id",
+    }) satisfies z.ZodType<Show>;
 
 export const genderSchema = z.enum(["Male", "Female"]);
 

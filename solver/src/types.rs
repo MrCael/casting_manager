@@ -1,14 +1,6 @@
 use crate::new_id;
 use serde::{Deserialize, Serialize};
-use std::collections::HashMap;
 use ts_rs::TS;
-
-/// This is the type of the casting result.
-///
-/// The outer hash map holds dances indexed by dance id.
-///
-/// The inner vec holds casting assignments referenced by dancer id.
-pub type Casting = HashMap<u32, Vec<u32>>;
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
 #[ts(export, export_to = "../../shared/src/generated/")]
@@ -98,14 +90,37 @@ impl Dance {
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
 #[ts(export, export_to = "../../shared/src/generated/")]
+pub struct Cast {
+    pub dance: u32,
+    pub dancers: Vec<u32>,
+}
+
+impl Cast {
+    #[must_use]
+    pub fn new(dance: u32, dancers: Vec<u32>) -> Self {
+        Self { dance, dancers }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[ts(export, export_to = "../../shared/src/generated/")]
 pub struct CNFResult {
-    pub casting: Casting,
+    pub casting: Vec<Cast>,
     pub ordering: Vec<u32>,
 }
 
 impl CNFResult {
     #[must_use]
-    pub fn new(casting: Casting, ordering: Vec<u32>) -> Self {
+    pub fn new(casting: Vec<Cast>, ordering: Vec<u32>) -> Self {
         Self { casting, ordering }
+    }
+
+    /// Returns the dancers cast in this dance, or `None` if it has no entry.
+    #[must_use]
+    pub fn cast_for(&self, dance: u32) -> Option<&[u32]> {
+        self.casting
+            .iter()
+            .find(|cast: &&Cast| cast.dance == dance)
+            .map(|cast: &Cast| cast.dancers.as_slice())
     }
 }

@@ -100,20 +100,21 @@ impl Cnf {
         self.variables.allocate()
     }
 
-    /// Adds a clause to the formula.
+    /// Adds a clause to the formula and marks Unsat if clause is empty
     pub fn add_clause(&mut self, clause: Clause) {
+        self.is_unsat |= clause.is_empty();
         self.clauses.push(clause);
     }
 
     /// Adds an Unsat clause.
     pub fn make_unsat(&mut self) {
         self.add_clause(vec![]);
-        self.is_unsat = true;
     }
 
+    /// Returns true if cnf is known to be Unsat/has an empty clause
     #[must_use]
-    pub fn is_unsat(&self) -> &bool {
-        &self.is_unsat
+    pub fn is_unsat(&self) -> bool {
+        self.is_unsat
     }
 
     /// Returns the number of variables allocated by this formula.
@@ -192,5 +193,6 @@ mod tests {
         cnf.add_clause(Vec::new());
 
         assert_eq!(cnf.clauses(), &[Vec::<Lit>::new()]);
+        assert!(cnf.is_unsat());
     }
 }

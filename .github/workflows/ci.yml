@@ -114,4 +114,6 @@ jobs:
               run: cargo test --locked
 
             - name: Generated types are current
-              run: git diff --exit-code -- ../shared/src/generated
+              run: |
+                  git add --intent-to-add ../shared/src/generated
+                  git diff --exit-code -- ../shared/src/generated

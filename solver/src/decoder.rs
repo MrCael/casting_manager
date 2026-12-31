@@ -1,4 +1,4 @@
-use crate::{CNFResult, Casting, Dance, Dancer, Var};
+use crate::{CNFResult, Cast, Dance, Dancer, Var};
 
 /// This function takes the results of the SAT solver and turns them into a result object
 ///
@@ -65,7 +65,7 @@ pub fn decode(
     }
 
     // Decode model
-    let casting_results: Casting = casting_variables
+    let casting_results: Vec<Cast> = casting_variables
         .iter()
         .enumerate()
         .map(|(i, dance): (usize, &Vec<Var>)| {
@@ -77,7 +77,7 @@ pub fn decode(
                 })
                 .collect();
 
-            (dances[i].id(), cast)
+            Cast::new(dances[i].id(), cast)
         })
         .collect();
 
@@ -181,11 +181,15 @@ mod tests {
         .expect("valid model should decode");
 
         assert_eq!(
-            result.casting[&dances[0].id()],
-            vec![dancers[0].id(), dancers[2].id()]
+            result.cast_for(dances[0].id()).expect("find dance cast"),
+            [dancers[0].id(), dancers[2].id()].as_slice()
         );
 
-        assert_eq!(result.casting[&dances[1].id()], vec![dancers[1].id()]);
+        assert_eq!(
+            result.cast_for(dances[1].id()).expect("find dance cast"),
+            [dancers[1].id()].as_slice()
+        );
+
         assert_eq!(result.ordering, vec![dances[1].id(), dances[0].id()]);
     }
 

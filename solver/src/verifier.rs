@@ -1,4 +1,5 @@
-use crate::{CNFResult, Dance, Dancer};
+use crate::{CNFResult, Cast, Dance, Dancer};
+use std::cmp::Ordering;
 use std::collections::HashSet;
 
 /// One way a result breaks a hard constraint.
@@ -16,6 +17,9 @@ pub enum Violation {
     /// The same dancer is listed more than once in one dance.
     DuplicateDancer { dance: u32, dancer: u32 },
 
+    /// The result has more than one cast entry for this dance.
+    DuplicateCast { dance: u32 },
+
     /// The result mentions a dance that is not in the problem.
     UnknownDance(u32),
 
@@ -29,7 +33,7 @@ fn check_dance_ids(result: &CNFResult, dances: &[Dance], violations: &mut Vec<Vi
     let used: HashSet<u32> = result
         .ordering
         .iter()
-        .chain(result.casting.keys())
+        .chain(result.casting.iter().map(|cast: &Cast| &cast.dance))
         .copied()
         .collect();
 
@@ -65,26 +69,40 @@ fn check_casts(
     dancers: &[Dancer],
     dances: &[Dance],
     violations: &mut Vec<Violation>,
-) {
+) -> Option<()> {
     let known: HashSet<u32> = dancers.iter().map(Dancer::id).collect();
 
     for dance in dances {
-        let Some(cast) = result.casting.get(&dance.id()) else {
-            violations.push(Violation::MissingCast { dance: dance.id() });
-            continue;
+        // Ensure exactly one casting per dance is included in result
+        let cast: &[u32] = match result
+            .casting
+            .iter()
+            .filter(|cast: &&Cast| cast.dance == dance.id())
+            .count()
+            .cmp(&1)
+        {
+            Ordering::Less => {
+                violations.push(Violation::MissingCast { dance: dance.id() });
+                continue;
+            }
+            Ordering::Equal => result.cast_for(dance.id())?,
+            Ordering::Greater => {
+                violations.push(Violation::DuplicateCast { dance: dance.id() });
+                continue;
+            }
         };
 
         let mut seen: HashSet<u32> = HashSet::new();
 
-        for &dancer in cast {
-            if !known.contains(&dancer) {
-                violations.push(Violation::UnknownDancer(dancer));
+        for dancer in cast {
+            if !known.contains(dancer) {
+                violations.push(Violation::UnknownDancer(*dancer));
             }
 
-            if !seen.insert(dancer) {
+            if !seen.insert(*dancer) {
                 violations.push(Violation::DuplicateDancer {
                     dance: dance.id(),
-                    dancer,
+                    dancer: *dancer,
                 });
             }
         }
@@ -98,6 +116,8 @@ fn check_casts(
             });
         }
     }
+
+    Some(())
 }
 
 /// Checks a result against the problem and returns every broken hard constraint.
@@ -126,7 +146,6 @@ mod tests {
     };
 
     use proptest::prelude::*;
-    use std::collections::HashMap;
 
     fn dancers(count: usize) -> Vec<Dancer> {
         (0..count)
@@ -143,10 +162,10 @@ mod tests {
             Dance::new("Finale".to_owned(), 240, 1, 2),
         ];
 
-        let casting: HashMap<u32, Vec<u32>> = HashMap::from([
-            (dances[0].id(), vec![dancers[0].id(), dancers[1].id()]),
-            (dances[1].id(), vec![dancers[2].id()]),
-        ]);
+        let casting: Vec<Cast> = vec![
+            Cast::new(dances[0].id(), vec![dancers[0].id(), dancers[1].id()]),
+            Cast::new(dances[1].id(), vec![dancers[2].id()]),
+        ];
 
         let ordering: Vec<u32> = vec![dances[1].id(), dances[0].id()];
 
@@ -163,8 +182,9 @@ mod tests {
     #[test]
     fn reports_a_missing_cast() {
         let (dancers, dances, mut result) = fixture();
+
         let opener: u32 = dances[0].id();
-        result.casting.remove(&opener);
+        result.casting.retain(|cast: &Cast| cast.dance != opener);
 
         assert_eq!(
             verify(&result, &dancers, &dances),
@@ -197,13 +217,11 @@ mod tests {
     #[test]
     fn reports_invalid_cast_size() {
         let (dancers, dances, mut result) = fixture();
+
         let opener: u32 = dances[0].id();
         let finale: u32 = dances[1].id();
-        result.casting.insert(opener, vec![]);
-        result.casting.insert(
-            finale,
-            (0..dancers.len()).map(|i: usize| dancers[i].id()).collect(),
-        );
+        result.casting[0].dancers = vec![];
+        result.casting[1].dancers = (0..dancers.len()).map(|i: usize| dancers[i].id()).collect();
 
         assert_eq!(
             verify(&result, &dancers, &dances),
@@ -223,9 +241,10 @@ mod tests {
     #[test]
     fn reports_duplicate_dancer() {
         let (dancers, dances, mut result) = fixture();
+
         let finale: u32 = dances[1].id();
         let dancer: u32 = dancers[0].id();
-        result.casting.insert(finale, vec![dancer, dancer]);
+        result.casting[1].dancers = vec![dancer, dancer];
 
         assert_eq!(
             verify(&result, &dancers, &dances),
@@ -237,11 +256,26 @@ mod tests {
     }
 
     #[test]
+    fn reports_duplicate_cast() {
+        let (dancers, dances, mut result) = fixture();
+
+        let finale: u32 = dances[1].id();
+        let finale_cast: &[u32] = result.cast_for(finale).expect("find finale cast");
+
+        result.casting.push(Cast::new(finale, finale_cast.to_vec()));
+
+        assert_eq!(
+            verify(&result, &dancers, &dances),
+            vec![Violation::DuplicateCast { dance: finale }]
+        );
+    }
+
+    #[test]
     fn reports_unknown_dances_and_dancers() {
         let (dancers, dances, mut result) = fixture();
-        let finale: u32 = dances[1].id();
+
         result.ordering.push(u32::MAX);
-        result.casting.insert(finale, vec![u32::MAX]);
+        result.casting[1].dancers = vec![u32::MAX];
 
         assert_eq!(
             verify(&result, &dancers, &dances),
