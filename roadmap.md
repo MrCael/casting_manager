@@ -53,10 +53,11 @@ Goal: a deployed page where Solve returns one casting and one running order for 
 
 - [ ] 3.1 Rule schema: id, enabled, hard/soft, weight, parameters (Zod + Rust); disabled rules are skipped by the encoder
 - [ ] 3.2 Soft clauses: relaxation variables with weights; any rule can be encoded as hard or soft; rewards encoded as costs for missing them
-- [ ] 3.3 Weighted MaxSAT loop: bound the total cost with a totalizer and tighten until UNSAT; tested against brute force on tiny problems
-- [ ] 3.4 Stream each better result from the worker, with cancellation and a time limit
-- [ ] 3.5 Rules editor UI: list of rules, on/off, hard/soft, weight
-- [ ] 3.6 Cost breakdown per rule returned with each result and shown in the UI
+- [ ] 3.3 Weighted totalizer encoding: outputs for the summed weight of broken soft rules, built once so its upper bound can be tightened without re-encoding; proptest against a direct weighted-sum oracle plus exhaustive truth-table checks for small inputs
+- [ ] 3.4 Weighted MaxSAT loop: bound the total cost with the totalizer and tighten until UNSAT; tested against brute force on tiny problems
+- [ ] 3.5 Stream each better result from the worker, with cancellation and a time limit
+- [ ] 3.6 Rules editor UI: list of rules, on/off, hard/soft, weight
+- [ ] 3.7 Cost breakdown per rule returned with each result and shown in the UI
 
 ## Stage 4: Casting constraints
 

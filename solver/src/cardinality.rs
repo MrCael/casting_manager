@@ -115,15 +115,11 @@ pub fn at_most(cnf: &mut Cnf, inputs: &[Lit], k: u32) -> Option<()> {
         }
     // If we have more variables than the max allowed, we need to add clauses to enforce the cardinality constraint
     } else if n > k {
-        if 5 * k < 2 * n {
-            let seq_vars: Vec<Vec<Var>> = gen_seq_vars(cnf, n, k)?;
-            at_most_explicit(cnf, inputs, &seq_vars);
-        } else {
-            let seq_vars: Vec<Vec<Var>> = gen_seq_vars(cnf, n, n - k)?;
-            let negated: Vec<Lit> = negated_inputs(inputs);
-
-            at_least_explicit(cnf, &negated, &seq_vars);
-        }
+        // The table's last row only matters when a count must be reached. Here it could
+        // never rule anything out, so passing n - 1 leaves it off. Without it, this is
+        // always cheaper than encoding "at least n - k are false".
+        let seq_vars: Vec<Vec<Var>> = gen_seq_vars(cnf, n - 1, k)?;
+        at_most_explicit(cnf, inputs, &seq_vars);
     }
     // If we have less than or equal to variables than the max allowed, we don't need to add any clauses
 
@@ -146,16 +142,11 @@ pub fn at_least(cnf: &mut Cnf, inputs: &[Lit], k: u32) -> Option<()> {
         }
     // If we have more variables than the least number allowed, we need more conditions
     } else if n > k && k > 0 {
-        if 3 * n < 5 * k {
-            let seq_vars: Vec<Vec<Var>> = gen_seq_vars(cnf, n, n - k)?;
-            let negated: Vec<Lit> = negated_inputs(inputs);
-
-            at_most_explicit(cnf, &negated, &seq_vars);
-        } else {
-            let seq_vars: Vec<Vec<Var>> = gen_seq_vars(cnf, n, k)?;
-
-            at_least_explicit(cnf, inputs, &seq_vars);
-        }
+        // "At least k are true" is the same as "at most n - k are false". As in at_most,
+        // passing n - 1 leaves off the unneeded last row, which makes this always cheaper
+        // than counting the true inputs directly.
+        let seq_vars: Vec<Vec<Var>> = gen_seq_vars(cnf, n - 1, n - k)?;
+        at_most_explicit(cnf, &negated_inputs(inputs), &seq_vars);
     }
 
     Some(())
@@ -243,7 +234,7 @@ mod tests {
 
     #[test]
     fn at_most_gives_correct_results() {
-        for (n, k, expected) in &[(5, 4, 6), (9, 7, 25), (21, 4, 157), (28, 5, 258)] {
+        for (n, k, expected) in &[(5, 4, 5), (9, 7, 23), (21, 4, 149), (28, 5, 248)] {
             let mut cnf: Cnf = Cnf::new();
             let inputs: Vec<Lit> = (0..*n)
                 .map(|_| Lit::positive(cnf.new_var().expect("variable allocation")))
@@ -279,7 +270,7 @@ mod tests {
 
     #[test]
     fn at_least_gives_correct_results() {
-        for (n, k, expected) in &[(5, 4, 13), (9, 7, 37), (21, 4, 127), (28, 5, 217)] {
+        for (n, k, expected) in &[(5, 4, 11), (9, 7, 33), (21, 4, 123), (28, 5, 212)] {
             let mut cnf: Cnf = Cnf::new();
             let inputs: Vec<Lit> = (0..*n)
                 .map(|_| Lit::positive(cnf.new_var().expect("variable allocation")))
@@ -614,8 +605,8 @@ mod tests {
     fn at_most_picks_the_cheaper_encoding() {
         for n in 2..=MAX_N_COST {
             for k in 1..n {
-                let direct = 3 * k * (n - k) + k + n;
-                let inverse = 3 * k * (n - k) + 3 * n - 4 * k;
+                let direct: u32 = 3 * k * (n - k) + n - 2 * k;
+                let inverse: u32 = 3 * k * (n - k) + 3 * n - 4 * k;
                 assert_eq!(
                     cost(at_most, n, k),
                     direct.min(inverse),
@@ -629,8 +620,8 @@ mod tests {
     fn at_least_picks_the_cheaper_encoding() {
         for n in 2..=MAX_N_COST {
             for k in 1..n {
-                let direct = 3 * k * (n - k) + 4 * k - n;
-                let inverse = 3 * k * (n - k) + 2 * n - k;
+                let direct: u32 = 3 * k * (n - k) + 4 * k - n;
+                let inverse: u32 = 3 * k * (n - k) + 2 * k - n;
                 assert_eq!(
                     cost(at_least, n, k),
                     direct.min(inverse),
@@ -644,8 +635,8 @@ mod tests {
     fn exactly_picks_the_cheaper_encoding() {
         for n in 2..=MAX_N_COST {
             for k in 1..n {
-                let direct = 5 * k * (n - k) + 4 * k;
-                let inverse = 5 * k * (n - k) + 4 * (n - k);
+                let direct: u32 = 5 * k * (n - k) + 4 * k;
+                let inverse: u32 = 5 * k * (n - k) + 4 * (n - k);
                 assert_eq!(
                     cost(exactly, n, k),
                     direct.min(inverse),
