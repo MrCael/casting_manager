@@ -140,10 +140,7 @@ pub fn verify(result: &CNFResult, dancers: &[Dancer], dances: &[Dance]) -> Vec<V
 #[allow(clippy::similar_names)]
 mod tests {
     use super::*;
-    use crate::{
-        BatsatSolver, Cnf, Gender, SolveResult, Solver, Var, decode, encode_casting,
-        encode_ordering,
-    };
+    use crate::{Gender, Problem, SolveOutcome, solve_problem};
 
     use proptest::prelude::*;
 
@@ -286,25 +283,6 @@ mod tests {
         );
     }
 
-    /// Encodes, solves and decodes a problem. `None` means it has no solution.
-    fn solve(dancers: &[Dancer], dances: &[Dance]) -> Option<CNFResult> {
-        let mut cnf: Cnf = Cnf::new();
-
-        let casting: Vec<Vec<Var>> =
-            encode_casting(&mut cnf, dances, dancers).expect("casting variables");
-
-        let ordering: Vec<Vec<Var>> =
-            encode_ordering(&mut cnf, dances).expect("ordering variables");
-
-        match BatsatSolver.solve(&cnf).expect("solver result") {
-            SolveResult::Sat(model) => Some(
-                decode(&model, dancers, dances, &casting, &ordering).expect("model should decode"),
-            ),
-            SolveResult::Unsat => None,
-            SolveResult::Unknown => panic!("solver returned Unknown"),
-        }
-    }
-
     proptest! {
         #[test]
         fn solved_results_break_no_hard_constraints(
@@ -322,12 +300,16 @@ mod tests {
                 .iter()
                 .all(|&(min, max)| min <= max && min as usize <= dancer_count);
 
-            match solve(&dancers, &dances) {
-                Some(result) => {
+            let problem: Problem = Problem { dancers, dances };
+
+            match solve_problem(&problem).expect("solver should not fail") {
+                SolveOutcome::Solved { result } => {
                     prop_assert!(solvable, "solver accepted an impossible problem");
-                    prop_assert_eq!(verify(&result, &dancers, &dances), vec![]);
+                    prop_assert_eq!(verify(&result, &problem.dancers, &problem.dances), vec![]);
                 }
-                None => prop_assert!(!solvable, "solver rejected a solvable problem"),
+                SolveOutcome::Infeasible => {
+                    prop_assert!(!solvable, "solver rejected a solvable problem");
+                }
             }
         }
     }

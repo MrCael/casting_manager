@@ -10,6 +10,7 @@ mod decoder;
 mod id;
 mod ordering;
 mod sat;
+mod solve;
 mod types;
 mod verifier;
 mod wasm;
@@ -21,9 +22,10 @@ pub use decoder::decode;
 pub use id::new_id;
 pub use ordering::encode_ordering;
 pub use sat::{BatsatSolver, SolveResult, Solver};
-pub use types::{CNFResult, Cast, Dance, Dancer, Gender, Show};
+pub use solve::{SolveError, SolveOutcome, solve_problem};
+pub use types::{CNFResult, Cast, Dance, Dancer, Gender, Problem, Show};
 pub use verifier::{Violation, verify};
-pub use wasm::greet;
+pub use wasm::solve;
 
 /// Returns this crate's version, as set in `Cargo.toml`.
 #[must_use]

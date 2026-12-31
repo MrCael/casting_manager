@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { showSchema, genderSchema, dancerSchema, danceSchema } from "./problem";
+import {
+    showSchema,
+    genderSchema,
+    dancerSchema,
+    danceSchema,
+    problemSchema,
+    solveOutcomeSchema,
+} from "./problem";
 
 describe("showSchema", () => {
     const validShow = {
@@ -127,5 +134,40 @@ describe("danceSchema", () => {
 
         expect(result.success).toBe(false);
         expect(result.error?.issues[0]?.code).toBe("unrecognized_keys");
+    });
+});
+
+describe("problemSchema", () => {
+    const dancer = { id: 0, name: "Abigail", gender: "Female" };
+    const dance = { id: 1, name: "Opener", length_seconds: 180, min_cast: 1, max_cast: 1 };
+
+    it("accepts a valid problem", () => {
+        const problem = { dancers: [dancer], dances: [dance] };
+
+        expect(problemSchema.parse(problem)).toEqual(problem);
+    });
+
+    it("rejects a repeated id", () => {
+        const problem = { dancers: [dancer, dancer], dances: [dance] };
+
+        expect(problemSchema.safeParse(problem).success).toBe(false);
+    });
+});
+
+describe("solveOutcomeSchema", () => {
+    it("accepts both outcomes", () => {
+        const solved = {
+            status: "solved",
+            result: { casting: [{ dance: 1, dancers: [0] }], ordering: [1] },
+        };
+
+        expect(solveOutcomeSchema.parse(solved)).toEqual(solved);
+        expect(solveOutcomeSchema.parse({ status: "infeasible" })).toEqual({
+            status: "infeasible",
+        });
+    });
+
+    it("rejects a solved outcome without a result", () => {
+        expect(solveOutcomeSchema.safeParse({ status: "solved" }).success).toBe(false);
     });
 });

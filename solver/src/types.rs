@@ -2,6 +2,7 @@ use crate::new_id;
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
+/// Stores relevant show information
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
 #[ts(export, export_to = "../../shared/src/generated/")]
 pub struct Show {
@@ -29,6 +30,7 @@ impl Show {
     }
 }
 
+/// A simple male/female option
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
 #[ts(export, export_to = "../../shared/src/generated/")]
 pub enum Gender {
@@ -36,6 +38,7 @@ pub enum Gender {
     Female,
 }
 
+/// Stores relevant dancer information
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
 #[ts(export, export_to = "../../shared/src/generated/")]
 pub struct Dancer {
@@ -60,6 +63,7 @@ impl Dancer {
     }
 }
 
+/// Stores relevant dance information
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
 #[ts(export, export_to = "../../shared/src/generated/")]
 pub struct Dance {
@@ -88,6 +92,7 @@ impl Dance {
     }
 }
 
+/// Stores dance casting
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
 #[ts(export, export_to = "../../shared/src/generated/")]
 pub struct Cast {
@@ -102,6 +107,7 @@ impl Cast {
     }
 }
 
+/// A decoded solution: who is cast in each dance, and the running order.
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
 #[ts(export, export_to = "../../shared/src/generated/")]
 pub struct CNFResult {
@@ -123,4 +129,12 @@ impl CNFResult {
             .find(|cast: &&Cast| cast.dance == dance)
             .map(|cast: &Cast| cast.dancers.as_slice())
     }
+}
+
+/// Everything the solver needs to know about a show.
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[ts(export, export_to = "../../shared/src/generated/")]
+pub struct Problem {
+    pub dancers: Vec<Dancer>,
+    pub dances: Vec<Dance>,
 }

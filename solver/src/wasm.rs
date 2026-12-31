@@ -4,24 +4,19 @@
 //! denies `unsafe_code`, so this module, and only this one, allows it.
 #![allow(unsafe_code)]
 
-use wasm_bindgen::prelude::wasm_bindgen;
+use crate::{Problem, SolveOutcome, solve_problem};
+use wasm_bindgen::{JsError, JsValue, prelude::wasm_bindgen};
 
-/// Dummy export for roadmap stage 0.7: proves JS can call into Rust and get a
-/// string back. Replaced by `solve(problem)` in stage 1.8.
+/// Solves a `Problem` object and returns a `SolveOutcome` object.
+///
+/// # Errors
+///
+/// Throws a JavaScript `Error` if the input is not a valid `Problem` or if the
+/// solver fails.
 #[wasm_bindgen]
-#[must_use]
-pub fn greet(name: &str) -> String {
-    format!("Hello, {name}, from solver v{}", crate::version())
-}
+pub fn solve(problem: JsValue) -> Result<JsValue, JsError> {
+    let problem: Problem = serde_wasm_bindgen::from_value(problem)?;
+    let outcome: SolveOutcome = solve_problem(&problem)?;
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn greet_includes_name_and_version() {
-        let message: String = greet("Casting Manager");
-        assert!(message.contains("Casting Manager"));
-        assert!(message.contains(crate::version()));
-    }
+    Ok(serde_wasm_bindgen::to_value(&outcome)?)
 }

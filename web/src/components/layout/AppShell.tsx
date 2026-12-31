@@ -1,22 +1,27 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { greet } from "@solver";
-import { dancerSchema } from "@casting-manager/shared";
-import type { Dancer } from "../../../../shared/src/generated/Dancer";
+import { solve } from "@solver";
+import { problemSchema, solveOutcomeSchema } from "@casting-manager/shared";
 
 const SECTIONS = ["Show", "Dancers", "Pieces", "Rules", "Results"] as const;
 type Section = (typeof SECTIONS)[number];
 
 // Validated once at load; throws if the sample is malformed
-const SAMPLE_DANCERS: Dancer[] = dancerSchema.array().parse([
-    { id: "0", name: "Abigail", gender: "Female" },
-    { id: "1", name: "Ben", gender: "Male" },
-    { id: "2", name: "Connor", gender: "Male" },
-]);
+const SAMPLE_PROBLEM = problemSchema.parse({
+    dancers: [
+        { id: 0, name: "Abigail", gender: "Female" },
+        { id: 1, name: "Ben", gender: "Male" },
+        { id: 2, name: "Connor", gender: "Male" },
+    ],
+    dances: [
+        { id: 3, name: "Opener", length_seconds: 180, min_cast: 2, max_cast: 3 },
+        { id: 4, name: "Finale", length_seconds: 240, min_cast: 1, max_cast: 2 },
+    ],
+});
 
-// Stage 0.7 smoke test: proves the Rust → WASM → React path works
-const SOLVER_GREETING = greet("Casting Manager");
+// Stage 1.8 smoke test: moves into a Web Worker in stage 1.9
+const SAMPLE_OUTCOME = solveOutcomeSchema.parse(solve(SAMPLE_PROBLEM));
 
 export function AppShell() {
     const [active, setActive] = useState<Section>("Show");
@@ -26,7 +31,9 @@ export function AppShell() {
             <header className="flex h-14 items-center justify-between border-b px-4">
                 <div className="flex flex-col">
                     <h1 className="text-lg font-semibold">Casting Manager</h1>
-                    <span className="text-xs text-muted-foreground">{SOLVER_GREETING}</span>
+                    <span className="text-xs text-muted-foreground">
+                        Sample show: {SAMPLE_OUTCOME.status}
+                    </span>
                 </div>
                 <Button size="sm" disabled>
                     Solve
@@ -55,7 +62,7 @@ export function AppShell() {
                     <Separator className="my-4" />
                     {active === "Dancers" ? (
                         <ul className="list-disc pl-6">
-                            {SAMPLE_DANCERS.map((dancer) => (
+                            {SAMPLE_PROBLEM.dancers.map((dancer) => (
                                 <li key={dancer.id}>{dancer.name}</li>
                             ))}
                         </ul>
