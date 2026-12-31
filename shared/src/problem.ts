@@ -30,7 +30,7 @@ export const danceSchema = z
     .strictObject({
         id: u32,
         name: str,
-        length_seconds: u32,
+        length_seconds: u32.min(1),
         min_cast: u32,
         max_cast: u32,
     })

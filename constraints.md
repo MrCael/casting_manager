@@ -13,6 +13,7 @@ The solver picks the casting and the show order together, in one weighted MaxSAT
 - **Dances:** min/max cast size, min/max number of alternates, named roles, an energy rating from 1 to 5, a style/genre, a single or double (A/B) cast setting, and the minutes a late entrance or early exit saves.
 - **Dancers:** a skill-fit rating for each dance, want/neutral/avoid for each dance, and min/max number of dances.
 - **Show:** min/max runtime, number of intermissions, and the global minimum change time.
+- **Time units:** every duration (piece length, runtime, intermission length, change time, late entrance and early exit) is stored in whole seconds. The UI shows and accepts mm:ss.
 
 ## Hard constraints (default)
 

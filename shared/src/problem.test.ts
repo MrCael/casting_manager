@@ -111,6 +111,7 @@ describe("danceSchema", () => {
     it.each([
         { field: "id", value: 2 ** 32 },
         { field: "name", value: "" },
+        { field: "length_seconds", value: 0 },
         { field: "length_seconds", value: 3.5 },
         { field: "min_cast", value: -1 },
         { field: "max_cast", value: "8" },
