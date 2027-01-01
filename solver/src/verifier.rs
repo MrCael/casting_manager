@@ -155,6 +155,7 @@ mod tests {
                     "Dancer".to_owned(),
                     index.to_string(),
                     Gender::Female,
+                    None,
                 )
             })
             .collect()

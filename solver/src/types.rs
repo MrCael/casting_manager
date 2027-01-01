@@ -16,7 +16,7 @@ pub struct Show {
     pub name: String,
     pub runtime: Bound,
     pub global_min_change_time: u32,
-    pub global_dance_limit: Bound,
+    pub global_dance_bound: Option<Bound>,
 }
 
 impl Show {
@@ -26,13 +26,13 @@ impl Show {
         name: String,
         runtime: Bound,
         global_min_change_time: u32,
-        global_dance_limit: Bound,
+        global_dance_bound: Option<Bound>,
     ) -> Self {
         Self {
             name,
             runtime,
             global_min_change_time,
-            global_dance_limit,
+            global_dance_bound,
         }
     }
 }
@@ -53,16 +53,24 @@ pub struct Dancer {
     pub first_name: String,
     pub last_name: String,
     pub gender: Gender,
+    pub dance_bound: Option<Bound>,
 }
 
 impl Dancer {
     #[must_use]
-    pub fn new(id: u32, first_name: String, last_name: String, gender: Gender) -> Self {
+    pub fn new(
+        id: u32,
+        first_name: String,
+        last_name: String,
+        gender: Gender,
+        dance_bound: Option<Bound>,
+    ) -> Self {
         Self {
             id,
             first_name,
             last_name,
             gender,
+            dance_bound,
         }
     }
 

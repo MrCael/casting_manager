@@ -4,4 +4,4 @@ import type { Bound } from "./Bound";
 /**
  * Stores relevant show information
  */
-export type Show = { name: string, runtime: Bound, global_min_change_time: number, global_dance_limit: Bound, };
+export type Show = { name: string, runtime: Bound, global_min_change_time: number, global_dance_bound: Bound | null, };

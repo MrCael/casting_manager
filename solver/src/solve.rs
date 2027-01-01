@@ -82,8 +82,15 @@ mod tests {
                     "Abigail".to_owned(),
                     "Erickson".to_owned(),
                     Gender::Female,
+                    None,
                 ),
-                Dancer::new(new_id(), "Ben".to_owned(), "Lopez".to_owned(), Gender::Male),
+                Dancer::new(
+                    new_id(),
+                    "Ben".to_owned(),
+                    "Lopez".to_owned(),
+                    Gender::Male,
+                    None,
+                ),
             ],
             dances: vec![
                 Dance::new(new_id(), "Opener".to_owned(), 180, min_cast, max_cast),

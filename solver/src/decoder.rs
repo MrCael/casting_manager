@@ -119,13 +119,21 @@ mod tests {
                 "Abigail".to_owned(),
                 "Erickson".to_owned(),
                 Gender::Female,
+                None,
             ),
-            Dancer::new(new_id(), "Ben".to_owned(), "Lopez".to_owned(), Gender::Male),
+            Dancer::new(
+                new_id(),
+                "Ben".to_owned(),
+                "Lopez".to_owned(),
+                Gender::Male,
+                None,
+            ),
             Dancer::new(
                 new_id(),
                 "Conner".to_owned(),
                 "Phillips".to_owned(),
                 Gender::Male,
+                None,
             ),
         ];
 

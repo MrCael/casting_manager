@@ -57,6 +57,7 @@ mod tests {
                     } else {
                         Gender::Female
                     },
+                    None,
                 )
             })
             .collect()
