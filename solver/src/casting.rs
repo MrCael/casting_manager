@@ -46,7 +46,8 @@ mod tests {
         (0..count)
             .map(|index| {
                 Dancer::new(
-                    format!("dancer_{}", index + 1),
+                    "Dancer".to_owned(),
+                    index.to_string(),
                     if index.is_multiple_of(2) {
                         Gender::Male
                     } else {

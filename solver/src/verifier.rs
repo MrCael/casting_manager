@@ -146,7 +146,7 @@ mod tests {
 
     fn dancers(count: usize) -> Vec<Dancer> {
         (0..count)
-            .map(|index: usize| Dancer::new(format!("dancer_{index}"), Gender::Female))
+            .map(|index: usize| Dancer::new("Dancer".to_owned(), index.to_string(), Gender::Female))
             .collect()
     }
 

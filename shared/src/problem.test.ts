@@ -57,14 +57,18 @@ describe("genderSchema", () => {
 });
 
 describe("dancerSchema", () => {
-    const validDancer = { id: 0, name: "Abigail", gender: "Female" };
+    const validDancer = { id: 0, first_name: "Abigail", last_name: "Erickson", gender: "Female" };
 
     it("accepts a valid dancer", () => {
         expect(dancerSchema.parse(validDancer)).toEqual(validDancer);
     });
 
     it("rejects a missing id", () => {
-        const result = dancerSchema.safeParse({ name: "Abigail", gender: "Female" });
+        const result = dancerSchema.safeParse({
+            first_name: "Abigail",
+            last_name: "Erickson",
+            gender: "Female",
+        });
 
         expect(result.success).toBe(false);
         expect(result.error?.issues[0]?.path).toEqual(["id"]);
@@ -72,7 +76,8 @@ describe("dancerSchema", () => {
 
     it.each([
         { field: "id", value: -1 },
-        { field: "name", value: "" },
+        { field: "first_name", value: "" },
+        { field: "last_name", value: "" },
         { field: "gender", value: "female" },
     ])("rejects $field = $value", ({ field, value }) => {
         const result = dancerSchema.safeParse({ ...validDancer, [field]: value });
@@ -138,7 +143,7 @@ describe("danceSchema", () => {
 });
 
 describe("problemSchema", () => {
-    const dancer = { id: 0, name: "Abigail", gender: "Female" };
+    const dancer = { id: 0, first_name: "Abigail", last_name: "Erickson", gender: "Female" };
     const dance = { id: 1, name: "Opener", length_seconds: 180, min_cast: 1, max_cast: 1 };
 
     it("accepts a valid problem", () => {

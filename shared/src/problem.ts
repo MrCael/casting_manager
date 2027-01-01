@@ -5,6 +5,7 @@ import type { Show } from "./generated/Show";
 import type { CNFResult } from "./generated/CNFResult";
 import type { Problem } from "./generated/Problem";
 import type { SolveOutcome } from "./generated/SolveOutcome";
+import type { Gender } from "./generated/Gender";
 
 const u32 = z.uint32();
 const str = z.string().min(1);
@@ -23,16 +24,30 @@ export const showSchema = z
 
 export const genderSchema = z.enum(["Male", "Female"]);
 
+const GENDER_ORDER: Record<Gender, number> = {
+    Female: 0,
+    Male: 1,
+};
+
+export function compareByGender(a: Dancer, b: Dancer): number {
+    return GENDER_ORDER[a.gender] - GENDER_ORDER[b.gender];
+}
+
 export const dancerSchema = z.strictObject({
     id: u32,
-    name: str,
+    first_name: str.min(1),
+    last_name: str.min(1),
     gender: genderSchema,
 }) satisfies z.ZodType<Dancer>;
+
+export function fullName(dancer: Dancer): string {
+    return `${dancer.first_name} ${dancer.last_name}`;
+}
 
 export const danceSchema = z
     .strictObject({
         id: u32,
-        name: str,
+        name: str.min(1),
         length_seconds: u32.min(1),
         min_cast: u32,
         max_cast: u32,

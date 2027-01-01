@@ -4,4 +4,4 @@ import type { Gender } from "./Gender";
 /**
  * Stores relevant dancer information
  */
-export type Dancer = { id: number, name: string, gender: Gender, };
+export type Dancer = { id: number, first_name: string, last_name: string, gender: Gender, };

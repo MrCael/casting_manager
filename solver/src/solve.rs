@@ -74,8 +74,8 @@ mod tests {
     fn problem(min_cast: u32, max_cast: u32) -> Problem {
         Problem {
             dancers: vec![
-                Dancer::new("Abigail".to_owned(), Gender::Female),
-                Dancer::new("Ben".to_owned(), Gender::Male),
+                Dancer::new("Abigail".to_owned(), "Erickson".to_owned(), Gender::Female),
+                Dancer::new("Ben".to_owned(), "Lopez".to_owned(), Gender::Male),
             ],
             dances: vec![
                 Dance::new("Opener".to_owned(), 180, min_cast, max_cast),

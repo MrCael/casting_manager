@@ -43,16 +43,18 @@ pub enum Gender {
 #[ts(export, export_to = "../../shared/src/generated/")]
 pub struct Dancer {
     id: u32,
-    pub name: String,
+    pub first_name: String,
+    pub last_name: String,
     pub gender: Gender,
 }
 
 impl Dancer {
     #[must_use]
-    pub fn new(name: String, gender: Gender) -> Self {
+    pub fn new(first_name: String, last_name: String, gender: Gender) -> Self {
         Self {
             id: new_id(),
-            name,
+            first_name,
+            last_name,
             gender,
         }
     }

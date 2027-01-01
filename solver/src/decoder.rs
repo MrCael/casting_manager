@@ -111,9 +111,9 @@ mod tests {
 
     fn fixture() -> Fixture {
         let dancers: Vec<Dancer> = vec![
-            Dancer::new("Abigail".to_owned(), Gender::Female),
-            Dancer::new("Ben".to_owned(), Gender::Male),
-            Dancer::new("Conner".to_owned(), Gender::Male),
+            Dancer::new("Abigail".to_owned(), "Erickson".to_owned(), Gender::Female),
+            Dancer::new("Ben".to_owned(), "Lopez".to_owned(), Gender::Male),
+            Dancer::new("Conner".to_owned(), "Phillips".to_owned(), Gender::Male),
         ];
 
         let dances: Vec<Dance> = vec![
