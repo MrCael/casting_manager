@@ -1,3 +1,6 @@
+//! Provides functionality for decoding the results of the SAT solver into a structured `CNFResult`.
+//!
+//! This module interprets the variable assignments for casting and ordering, ensuring that the decoded result respects the constraints imposed during encoding.
 use crate::{CNFResult, Cast, Dance, Dancer, Var};
 
 /// This function takes the results of the SAT solver and turns them into a result object
@@ -99,7 +102,7 @@ pub fn decode(
 #[allow(clippy::similar_names)]
 mod tests {
     use super::*;
-    use crate::{Cnf, Gender};
+    use crate::{Cnf, Gender, new_id};
 
     struct Fixture {
         dancers: Vec<Dancer>,
@@ -111,14 +114,24 @@ mod tests {
 
     fn fixture() -> Fixture {
         let dancers: Vec<Dancer> = vec![
-            Dancer::new("Abigail".to_owned(), "Erickson".to_owned(), Gender::Female),
-            Dancer::new("Ben".to_owned(), "Lopez".to_owned(), Gender::Male),
-            Dancer::new("Conner".to_owned(), "Phillips".to_owned(), Gender::Male),
+            Dancer::new(
+                new_id(),
+                "Abigail".to_owned(),
+                "Erickson".to_owned(),
+                Gender::Female,
+            ),
+            Dancer::new(new_id(), "Ben".to_owned(), "Lopez".to_owned(), Gender::Male),
+            Dancer::new(
+                new_id(),
+                "Conner".to_owned(),
+                "Phillips".to_owned(),
+                Gender::Male,
+            ),
         ];
 
         let dances: Vec<Dance> = vec![
-            Dance::new("Opener".to_owned(), 180, 0, 3),
-            Dance::new("Finale".to_owned(), 240, 0, 3),
+            Dance::new(new_id(), "Opener".to_owned(), 180, 0, 3),
+            Dance::new(new_id(), "Finale".to_owned(), 240, 0, 3),
         ];
 
         let mut cnf: Cnf = Cnf::new();

@@ -1,3 +1,6 @@
+//! Provides functionality for encoding dance casting constraints into a CNF formula for the solver.
+//!
+//! Each dance has a minimum and maximum or exact cast size, and this module ensures that the solver respects these bounds.
 use crate::{Cnf, Dance, Dancer, Lit, Var, at_least, at_most, exactly};
 use std::cmp::Ordering;
 
@@ -39,13 +42,14 @@ pub fn encode_casting(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{BatsatSolver, Gender, SolveResult, Solver};
+    use crate::{BatsatSolver, Gender, SolveResult, Solver, new_id};
 
     /// Generates a vec of dancers.
     fn dancers(count: usize) -> Vec<Dancer> {
         (0..count)
             .map(|index| {
                 Dancer::new(
+                    new_id(),
                     "Dancer".to_owned(),
                     index.to_string(),
                     if index.is_multiple_of(2) {
@@ -69,8 +73,14 @@ mod tests {
 
         let mut cnf: Cnf = Cnf::new();
         let dancer_pool: Vec<Dancer> = dancers(dancer_count);
-        let dance_list: Vec<Dance> =
-            vec![Dance::new("test dance".to_owned(), 60, min_cast, max_cast)];
+        let dance_list: Vec<Dance> = vec![Dance::new(
+            new_id(),
+            "test dance".to_owned(),
+            60,
+            min_cast,
+            max_cast,
+        )];
+
         let casting_variables: Vec<Vec<Var>> = encode_casting(&mut cnf, &dance_list, &dancer_pool)
             .expect("casting variable allocation");
 

@@ -1,3 +1,7 @@
+//! Provides functionality for solving CNF formulas using the Batsat SAT solver.
+//!
+//! This module defines a `Solver` trait and an implementation for the Batsat solver.
+//! It translates CNF formulas into the format expected by Batsat, invokes the solver, and interprets the results.
 use batsat::{BasicSolver, Lit as BatsatLit, SolverInterface, lbool};
 
 use crate::{Cnf, Lit};

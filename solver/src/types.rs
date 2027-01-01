@@ -1,4 +1,4 @@
-use crate::new_id;
+//! Defines the core types used throughout the casting manager solver, including shows, dancers, dances, casts, and problem definitions.
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
@@ -15,9 +15,9 @@ pub struct Show {
 impl Show {
     #[must_use]
     #[allow(clippy::similar_names)]
-    pub fn new(name: String, dances: Vec<u32>, dancers: Vec<u32>) -> Self {
+    pub fn new(id: u32, name: String, dances: Vec<u32>, dancers: Vec<u32>) -> Self {
         Self {
-            id: new_id(),
+            id,
             name,
             dances,
             dancers,
@@ -50,9 +50,9 @@ pub struct Dancer {
 
 impl Dancer {
     #[must_use]
-    pub fn new(first_name: String, last_name: String, gender: Gender) -> Self {
+    pub fn new(id: u32, first_name: String, last_name: String, gender: Gender) -> Self {
         Self {
-            id: new_id(),
+            id,
             first_name,
             last_name,
             gender,
@@ -78,9 +78,9 @@ pub struct Dance {
 
 impl Dance {
     #[must_use]
-    pub fn new(name: String, length_seconds: u32, min_cast: u32, max_cast: u32) -> Self {
+    pub fn new(id: u32, name: String, length_seconds: u32, min_cast: u32, max_cast: u32) -> Self {
         Self {
-            id: new_id(),
+            id,
             name,
             length_seconds,
             min_cast,

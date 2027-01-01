@@ -1,3 +1,6 @@
+//! Provides functionality for verifying the results of the SAT solver against the original problem.
+//!
+//! This module checks that every dance is placed exactly once, every cast is valid and within size bounds, and all referenced dances and dancers exist in the problem.
 use crate::{CNFResult, Cast, Dance, Dancer};
 use std::cmp::Ordering;
 use std::collections::HashSet;
@@ -140,13 +143,20 @@ pub fn verify(result: &CNFResult, dancers: &[Dancer], dances: &[Dance]) -> Vec<V
 #[allow(clippy::similar_names)]
 mod tests {
     use super::*;
-    use crate::{Gender, Problem, SolveOutcome, solve_problem};
+    use crate::{Gender, Problem, SolveOutcome, new_id, solve_problem};
 
     use proptest::prelude::*;
 
     fn dancers(count: usize) -> Vec<Dancer> {
         (0..count)
-            .map(|index: usize| Dancer::new("Dancer".to_owned(), index.to_string(), Gender::Female))
+            .map(|index: usize| {
+                Dancer::new(
+                    new_id(),
+                    "Dancer".to_owned(),
+                    index.to_string(),
+                    Gender::Female,
+                )
+            })
             .collect()
     }
 
@@ -155,8 +165,8 @@ mod tests {
         let dancers: Vec<Dancer> = dancers(3);
 
         let dances: Vec<Dance> = vec![
-            Dance::new("Opener".to_owned(), 180, 1, 2),
-            Dance::new("Finale".to_owned(), 240, 1, 2),
+            Dance::new(new_id(), "Opener".to_owned(), 180, 1, 2),
+            Dance::new(new_id(), "Finale".to_owned(), 240, 1, 2),
         ];
 
         let casting: Vec<Cast> = vec![
@@ -293,7 +303,7 @@ mod tests {
 
             let dances: Vec<Dance> = bounds
                 .iter()
-                .map(|&(min, max)| Dance::new("dance".to_owned(), 180, min, max))
+                .map(|&(min, max)| Dance::new(new_id(), "dance".to_owned(), 180, min, max))
                 .collect();
 
             let solvable: bool = bounds
