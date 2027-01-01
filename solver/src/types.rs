@@ -2,31 +2,38 @@
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[ts(export, export_to = "../../shared/src/generated/")]
+pub enum Bound {
+    Exact(u32),
+    Range { min: u32, max: u32 },
+}
+
 /// Stores relevant show information
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
 #[ts(export, export_to = "../../shared/src/generated/")]
 pub struct Show {
-    id: u32,
     pub name: String,
-    pub dances: Vec<u32>,
-    pub dancers: Vec<u32>,
+    pub runtime: Bound,
+    pub global_min_change_time: u32,
+    pub global_dance_limit: Bound,
 }
 
 impl Show {
     #[must_use]
     #[allow(clippy::similar_names)]
-    pub fn new(id: u32, name: String, dances: Vec<u32>, dancers: Vec<u32>) -> Self {
+    pub fn new(
+        name: String,
+        runtime: Bound,
+        global_min_change_time: u32,
+        global_dance_limit: Bound,
+    ) -> Self {
         Self {
-            id,
             name,
-            dances,
-            dancers,
+            runtime,
+            global_min_change_time,
+            global_dance_limit,
         }
-    }
-
-    #[must_use]
-    pub fn id(&self) -> u32 {
-        self.id
     }
 }
 
@@ -139,4 +146,27 @@ impl CNFResult {
 pub struct Problem {
     pub dancers: Vec<Dancer>,
     pub dances: Vec<Dance>,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn cast_for_dance_returns_correct_cast() {
+        let cast: Cast = Cast::new(1, vec![2, 3, 4]);
+        let cnf_result: CNFResult = CNFResult::new(vec![cast], vec![1]);
+        let result: Option<&[u32]> = cnf_result.cast_for(1);
+
+        assert_eq!(result, Some([2, 3, 4].as_slice()));
+    }
+
+    #[test]
+    fn cast_for_dance_returns_none_for_missing_dance() {
+        let cast: Cast = Cast::new(1, vec![2, 3, 4]);
+        let cnf_result: CNFResult = CNFResult::new(vec![cast], vec![1]);
+        let result: Option<&[u32]> = cnf_result.cast_for(2);
+
+        assert_eq!(result, None);
+    }
 }
