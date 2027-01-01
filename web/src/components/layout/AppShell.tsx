@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { solve } from "@solver";
-import { problemSchema, solveOutcomeSchema } from "@casting-manager/shared";
+import { solveProblem } from "@/worker/solver";
+import { problemSchema } from "@casting-manager/shared";
 
 const SECTIONS = ["Show", "Dancers", "Pieces", "Rules", "Results"] as const;
 type Section = (typeof SECTIONS)[number];
@@ -20,20 +20,35 @@ const SAMPLE_PROBLEM = problemSchema.parse({
     ],
 });
 
-// Stage 1.8 smoke test: moves into a Web Worker in stage 1.9
-const SAMPLE_OUTCOME = solveOutcomeSchema.parse(solve(SAMPLE_PROBLEM));
-
 export function AppShell() {
     const [active, setActive] = useState<Section>("Show");
+    const [status, setStatus] = useState("solving…");
+
+    // Stage 1.9 smoke test: the Solve button replaces this in stage 1.10
+    useEffect(() => {
+        let ignore = false;
+
+        solveProblem(SAMPLE_PROBLEM).then(
+            (outcome) => {
+                if (!ignore) setStatus(outcome.status);
+            },
+            (error: unknown) => {
+                console.error(error);
+                if (!ignore) setStatus("error");
+            },
+        );
+
+        return () => {
+            ignore = true;
+        };
+    }, []);
 
     return (
         <div className="flex min-h-svh flex-col bg-background text-foreground">
             <header className="flex h-14 items-center justify-between border-b px-4">
                 <div className="flex flex-col">
                     <h1 className="text-lg font-semibold">Casting Manager</h1>
-                    <span className="text-xs text-muted-foreground">
-                        Sample show: {SAMPLE_OUTCOME.status}
-                    </span>
+                    <span className="text-xs text-muted-foreground">Sample show: {status}</span>
                 </div>
                 <Button size="sm" disabled>
                     Solve

@@ -13,6 +13,11 @@ const wasm = wasmPlugin as unknown as () => PluginOption;
 export default defineConfig({
     base: "/casting_manager/",
     plugins: [react(), tailwindcss(), wasm()],
+
+    // The default format, "iife", can't load the WASM module (it uses top-level await)
+    worker: {
+        format: "es",
+    },
     resolve: {
         alias: {
             "@": fileURLToPath(new URL("./src", import.meta.url)),

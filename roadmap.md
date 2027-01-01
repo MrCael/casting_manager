@@ -33,7 +33,7 @@ Goal: a deployed page where Solve returns one casting and one running order for 
 - [x] 1.6 Order variables `pos[piece][slot]` as a permutation; every piece placed once (**H3**, all pieces required for now)
 - [x] 1.7 Decode a model into a `Result` (casting + order); hard-constraint verifier used in tests
 - [x] 1.8 WASM entry point `solve(problem) -> result`
-- [ ] 1.9 Web Worker + Comlink wrapper around the WASM module
+- [x] 1.9 Web Worker + Comlink wrapper around the WASM module
 - [ ] 1.10 Zustand store with a sample project; Solve button; result shown as a lineup and casting table
 - [ ] 1.11 Playwright smoke test (load sample → solve → see result), run in CI
 
