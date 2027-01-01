@@ -46,7 +46,7 @@ jobs:
                   if-no-files-found: error
 
     typescript:
-        name: TypeScript (format, lint, typecheck, test, build)
+        name: TypeScript (format, lint, typecheck, test, build, e2e)
         needs: wasm
         runs-on: ubuntu-latest
         steps:
@@ -86,6 +86,19 @@ jobs:
             - name: Build web app
               run: pnpm --filter @casting-manager/web build
 
+            - name: Install Playwright browser
+              run: pnpm --filter @casting-manager/web exec playwright install --with-deps chromium
+
+            - name: Playwright smoke test
+              run: pnpm test:e2e
+
+            - name: Upload Playwright report
+              if: failure()
+              uses: actions/upload-artifact@v7
+              with:
+                  name: playwright-report
+                  path: web/playwright-report
+
     rust:
         name: Rust (fmt, clippy, test)
         runs-on: ubuntu-latest
@@ -112,3 +125,8 @@ jobs:
 
             - name: Tests
               run: cargo test --locked
+
+            - name: Generated types are current
+              run: |
+                  git add --intent-to-add ../shared/src/generated
+                  git diff --exit-code -- ../shared/src/generated

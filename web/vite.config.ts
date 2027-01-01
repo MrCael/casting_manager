@@ -1,8 +1,9 @@
 import { fileURLToPath, URL } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
-import { defineConfig, type PluginOption } from "vite";
+import type { PluginOption } from "vite";
 import wasmPlugin from "vite-plugin-wasm";
+import { defineConfig } from "vitest/config";
 
 // vite-plugin-wasm's types describe a CommonJS module, so under "nodenext" TypeScript
 // thinks the default import is `{ default: fn }`. At runtime its ESM entry
@@ -13,6 +14,16 @@ const wasm = wasmPlugin as unknown as () => PluginOption;
 export default defineConfig({
     base: "/casting_manager/",
     plugins: [react(), tailwindcss(), wasm()],
+
+    // The default format, "iife", can't load the WASM module (it uses top-level await)
+    worker: {
+        format: "es",
+    },
+
+    // Keep Vitest out of e2e/, which belongs to Playwright
+    test: {
+        include: ["src/**/*.test.{ts,tsx}"],
+    },
     resolve: {
         alias: {
             "@": fileURLToPath(new URL("./src", import.meta.url)),

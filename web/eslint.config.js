@@ -9,7 +9,7 @@ import prettier from "eslint-config-prettier/flat";
 import { defineConfig, globalIgnores } from "eslint/config";
 
 export default defineConfig([
-    globalIgnores(["dist"]),
+    globalIgnores(["dist", "playwright-report", "test-results"]),
 
     // TypeScript (app code and vite.config.ts): type-aware rules
     {

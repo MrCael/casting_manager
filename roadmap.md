@@ -25,17 +25,17 @@ Each **stage** centers on one part of the project. Each **sub-stage** is one com
 
 Goal: a deployed page where Solve returns one casting and one running order for a hard-coded sample show.
 
-- [ ] 1.1 CNF builder: variable allocator, clause type, literal helpers
-- [ ] 1.2 `Solver` trait and batsat backend; solve toy CNFs (SAT and UNSAT)
-- [ ] 1.3 Cardinality encodings (sequential counter, totalizer), proptested against brute force
-- [ ] 1.4 Minimal problem model (dancers, dances, slots) in Rust with serde, a Zod mirror in `shared/`, and type generation with ts-rs/tsify
-- [ ] 1.5 Casting variables `x[dancer][dance]` + **H9** cast size (single cast)
-- [ ] 1.6 Order variables `pos[piece][slot]` as a permutation; every piece placed once (**H3**, all pieces required for now)
-- [ ] 1.7 Decode a model into a `Result` (casting + order); hard-constraint verifier used in tests
-- [ ] 1.8 WASM entry point `solve(problem) -> result`
-- [ ] 1.9 Web Worker + Comlink wrapper around the WASM module
-- [ ] 1.10 Zustand store with a sample project; Solve button; result shown as a lineup and casting table
-- [ ] 1.11 Playwright smoke test (load sample → solve → see result), run in CI
+- [x] 1.1 CNF builder: variable allocator, clause type, literal helpers
+- [x] 1.2 `Solver` trait and batsat backend; solve toy CNFs (SAT and UNSAT)
+- [x] 1.3 Cardinality encodings (sequential counter); proptest against a direct cardinality oracle plus exhaustive truth-table checks for small inputs
+- [x] 1.4 Minimal problem model (dancers, dances, slots) in Rust with serde, a Zod mirror in `shared/`, and type generation with ts-rs/tsify
+- [x] 1.5 Casting variables `x[dancer][dance]` + **H9** cast size (single cast)
+- [x] 1.6 Order variables `pos[piece][slot]` as a permutation; every piece placed once (**H3**, all pieces required for now)
+- [x] 1.7 Decode a model into a `Result` (casting + order); hard-constraint verifier used in tests
+- [x] 1.8 WASM entry point `solve(problem) -> result`
+- [x] 1.9 Web Worker + Comlink wrapper around the WASM module
+- [x] 1.10 Zustand store with a sample project; Solve button; result shown as a lineup and casting table
+- [x] 1.11 Playwright smoke test (load sample → solve → see result), run in CI
 
 ## Stage 2: Project data and persistence
 
@@ -45,6 +45,7 @@ Goal: a deployed page where Solve returns one casting and one running order for 
 - [ ] 2.4 Show settings form: min/max runtime, intermission count, minimum change time
 - [ ] 2.5 Dancer × dance grid: skill fit and want/neutral/avoid
 - [ ] 2.6 Dexie database: autosave, project list, open and delete projects
+    - Persist or otherwise scope ID generation so IDs remain unique when projects are reopened across app sessions.
 - [ ] 2.7 JSON export and import of a whole project, validated with Zod
 - [ ] 2.8 CSV roster import, with a preview and error report
 
@@ -52,10 +53,11 @@ Goal: a deployed page where Solve returns one casting and one running order for 
 
 - [ ] 3.1 Rule schema: id, enabled, hard/soft, weight, parameters (Zod + Rust); disabled rules are skipped by the encoder
 - [ ] 3.2 Soft clauses: relaxation variables with weights; any rule can be encoded as hard or soft; rewards encoded as costs for missing them
-- [ ] 3.3 Weighted MaxSAT loop: bound the total cost with a totalizer and tighten until UNSAT; tested against brute force on tiny problems
-- [ ] 3.4 Stream each better result from the worker, with cancellation and a time limit
-- [ ] 3.5 Rules editor UI: list of rules, on/off, hard/soft, weight
-- [ ] 3.6 Cost breakdown per rule returned with each result and shown in the UI
+- [ ] 3.3 Weighted totalizer encoding: outputs for the summed weight of broken soft rules, built once so its upper bound can be tightened without re-encoding; proptest against a direct weighted-sum oracle plus exhaustive truth-table checks for small inputs
+- [ ] 3.4 Weighted MaxSAT loop: bound the total cost with the totalizer and tighten until UNSAT; tested against brute force on tiny problems
+- [ ] 3.5 Stream each better result from the worker, with cancellation and a time limit
+- [ ] 3.6 Rules editor UI: list of rules, on/off, hard/soft, weight
+- [ ] 3.7 Cost breakdown per rule returned with each result and shown in the UI
 
 ## Stage 4: Casting constraints
 

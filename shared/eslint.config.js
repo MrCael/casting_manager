@@ -4,6 +4,9 @@ import prettier from "eslint-config-prettier/flat";
 import { defineConfig } from "eslint/config";
 
 export default defineConfig([
+    {
+        ignores: ["src/generated/**"],
+    },
     // TypeScript: same type-aware rule sets as web/, without the React plugins
     {
         files: ["**/*.ts"],
