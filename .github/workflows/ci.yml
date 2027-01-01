@@ -46,7 +46,7 @@ jobs:
                   if-no-files-found: error
 
     typescript:
-        name: TypeScript (format, lint, typecheck, test, build)
+        name: TypeScript (format, lint, typecheck, test, build, e2e)
         needs: wasm
         runs-on: ubuntu-latest
         steps:
