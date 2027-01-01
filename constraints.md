@@ -17,7 +17,7 @@ The solver picks the casting and the show order together, in one weighted MaxSAT
     - **Cast setting:** single, double (A/B) or double if needed. Single and double if needed also hold the number of alternates, as an exact number or a range. Double has no alternates.
 - **Dancers:** name, gender, and an optional limit on their number of dances (exact or a range) that overrides the show's default.
 - **Skill and preferences:** at most one entry for each dancer and dance, with a skill-fit rating from 0 (no special fit) to 5 (perfect fit) and want/neutral/avoid. A missing entry means skill 0 and neutral.
-- **Show:** name, optional min/max runtime, the global minimum change time (0 means none), and an optional default limit on dances per dancer. The number of intermissions is the number of intermission pieces.
+- **Show:** name, min and max/exact runtime, the global minimum change time (0 means none), and an optional default limit on dances per dancer. The number of intermissions is the number of intermission pieces.
 - **Time units:** every duration (piece length, runtime, intermission length, change time, late entrance and early exit) is stored in whole seconds. The UI shows and accepts mm:ss.
 
 ## Hard constraints (default)

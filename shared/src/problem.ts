@@ -6,23 +6,29 @@ import type { CNFResult } from "./generated/CNFResult";
 import type { Problem } from "./generated/Problem";
 import type { SolveOutcome } from "./generated/SolveOutcome";
 import type { Gender } from "./generated/Gender";
+import type { Bound } from "./generated/Bound";
 
 const u32 = z.uint32();
 const str = z.string().min(1);
 
-export const showSchema = z
-    .strictObject({
-        id: u32,
-        name: str,
-        dances: z.array(u32),
-        dancers: z.array(u32),
-    })
-    .refine((show) => show.dances.every((dance) => !show.dancers.includes(dance)), {
-        path: ["dances"],
-        error: "A dancer and a dance cannot share an id",
-    }) satisfies z.ZodType<Show>;
+export const boundSchema = z.union([
+    z.strictObject({ Exact: u32 }),
+    z.strictObject({
+        Range: z.strictObject({ min: u32, max: u32 }).refine(({ min, max }) => min < max, {
+            path: ["max"],
+            error: "Max must be greater than min",
+        }),
+    }),
+]) satisfies z.ZodType<Bound>;
 
-export const genderSchema = z.enum(["Male", "Female"]);
+export const showSchema = z.strictObject({
+    name: str,
+    runtime: boundSchema,
+    global_min_change_time: u32,
+    global_dance_bound: z.nullable(boundSchema),
+}) satisfies z.ZodType<Show>;
+
+export const genderSchema = z.enum(["Male", "Female"]) satisfies z.ZodType<Gender>;
 
 const GENDER_ORDER: Record<Gender, number> = {
     Female: 0,
@@ -35,9 +41,10 @@ export function compareByGender(a: Dancer, b: Dancer): number {
 
 export const dancerSchema = z.strictObject({
     id: u32,
-    first_name: str.min(1),
-    last_name: str.min(1),
+    first_name: str,
+    last_name: str,
     gender: genderSchema,
+    dance_bound: z.nullable(boundSchema),
 }) satisfies z.ZodType<Dancer>;
 
 export function fullName(dancer: Dancer): string {
@@ -47,7 +54,7 @@ export function fullName(dancer: Dancer): string {
 export const danceSchema = z
     .strictObject({
         id: u32,
-        name: str.min(1),
+        name: str,
         length_seconds: u32.min(1),
         min_cast: u32,
         max_cast: u32,

@@ -4,8 +4,14 @@ import { buildLineup } from "./lineup";
 
 const problem: Problem = {
     dancers: [
-        { id: 0, first_name: "Abigail", last_name: "Erickson", gender: "Female" },
-        { id: 1, first_name: "Ben", last_name: "Lopez", gender: "Male" },
+        {
+            id: 0,
+            first_name: "Abigail",
+            last_name: "Erickson",
+            gender: "Female",
+            dance_bound: null,
+        },
+        { id: 1, first_name: "Ben", last_name: "Lopez", gender: "Male", dance_bound: null },
     ],
     dances: [
         { id: 2, name: "Opener", length_seconds: 180, min_cast: 1, max_cast: 2 },
