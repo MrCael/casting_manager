@@ -34,8 +34,8 @@ Goal: a deployed page where Solve returns one casting and one running order for 
 - [x] 1.7 Decode a model into a `Result` (casting + order); hard-constraint verifier used in tests
 - [x] 1.8 WASM entry point `solve(problem) -> result`
 - [x] 1.9 Web Worker + Comlink wrapper around the WASM module
-- [ ] 1.10 Zustand store with a sample project; Solve button; result shown as a lineup and casting table
-- [ ] 1.11 Playwright smoke test (load sample → solve → see result), run in CI
+- [x] 1.10 Zustand store with a sample project; Solve button; result shown as a lineup and casting table
+- [x] 1.11 Playwright smoke test (load sample → solve → see result), run in CI
 
 ## Stage 2: Project data and persistence
 
