@@ -100,6 +100,30 @@ pub struct CastingShape {
     pub variant: Variant,
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[ts(export, export_to = "../../shared/src/generated/")]
+pub enum Requirement {
+    Required,
+    Optional { priority: u32 },
+}
+
+impl Requirement {
+    #[must_use]
+    pub fn is_required(&self) -> bool {
+        matches!(self, Requirement::Required)
+    }
+}
+
+impl Requirement {
+    #[must_use]
+    pub fn priority(&self) -> Option<u32> {
+        match self {
+            Requirement::Required => None,
+            Requirement::Optional { priority } => Some(*priority),
+        }
+    }
+}
+
 /// Stores relevant dance information
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
 #[ts(export, export_to = "../../shared/src/generated/")]
@@ -113,6 +137,7 @@ pub struct Dance {
     pub style: String,
     pub late_entrances: Vec<u32>,
     pub early_exits: Vec<u32>,
+    pub requirement: Requirement,
 }
 
 impl Dance {
@@ -154,6 +179,7 @@ impl Dance {
             style: String::new(),
             late_entrances: vec![],
             early_exits: vec![],
+            requirement: Requirement::Required,
         }
     }
 }
@@ -171,6 +197,33 @@ impl Cast {
     pub fn new(dance: u32, dancers: Vec<u32>) -> Self {
         Self { dance, dancers }
     }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[ts(export, export_to = "../../shared/src/generated/")]
+#[allow(dead_code)]
+pub struct BandNumber {
+    id: u32,
+    pub name: String,
+    pub length_seconds: u32,
+    pub requirement: Requirement,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[ts(export, export_to = "../../shared/src/generated/")]
+#[allow(dead_code)]
+pub struct Intermission {
+    id: u32,
+    pub length_seconds: u32,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[ts(export, export_to = "../../shared/src/generated/")]
+#[allow(dead_code)]
+pub enum Piece {
+    Dance(Dance),
+    BandNumber(BandNumber),
+    Intermission(Intermission),
 }
 
 /// A decoded solution: who is cast in each dance, and the running order.
@@ -201,6 +254,7 @@ impl CNFResult {
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
 #[ts(export, export_to = "../../shared/src/generated/")]
 pub struct Problem {
+    // TODO: Add the show to the problem struct
     pub dancers: Vec<Dancer>,
     pub dances: Vec<Dance>,
 }
@@ -225,5 +279,23 @@ mod tests {
         let result: Option<&[u32]> = cnf_result.cast_for(2);
 
         assert_eq!(result, None);
+    }
+
+    #[test]
+    fn test_requirement_is_required() {
+        let requirement: Requirement = Requirement::Required;
+        assert!(requirement.is_required());
+
+        let optional_requirement: Requirement = Requirement::Optional { priority: 5 };
+        assert!(!optional_requirement.is_required());
+    }
+
+    #[test]
+    fn test_requirement_priority() {
+        let requirement: Requirement = Requirement::Required;
+        assert_eq!(requirement.priority(), None);
+
+        let optional_requirement: Requirement = Requirement::Optional { priority: 5 };
+        assert_eq!(optional_requirement.priority(), Some(5));
     }
 }

@@ -28,6 +28,7 @@ const problem: Problem = {
             style: "Folk",
             late_entrances: [],
             early_exits: [],
+            requirement: "Required",
         },
         {
             id: 3,
@@ -43,6 +44,7 @@ const problem: Problem = {
             style: "Folk",
             late_entrances: [],
             early_exits: [],
+            requirement: "Required",
         },
     ],
 };

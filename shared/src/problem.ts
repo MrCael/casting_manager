@@ -10,6 +10,7 @@ import type { Bound } from "./generated/Bound";
 import type { Makeup } from "./generated/Makeup";
 import type { Variant } from "./generated/Variant";
 import type { CastingShape } from "./generated/CastingShape";
+import type { Requirement } from "./generated/Requirement";
 
 const u32 = z.uint32();
 const str = z.string().min(1);
@@ -73,6 +74,11 @@ export const castingShapeSchema = z.strictObject({
     variant: variantSchema,
 }) satisfies z.ZodType<CastingShape>;
 
+export const requirementSchema = z.union([
+    z.literal("Required"),
+    z.strictObject({ Optional: z.strictObject({ priority: u32 }) }),
+]) satisfies z.ZodType<Requirement>;
+
 export const danceSchema = z.strictObject({
     id: u32,
     name: str,
@@ -83,6 +89,7 @@ export const danceSchema = z.strictObject({
     style: str,
     late_entrances: z.array(u32),
     early_exits: z.array(u32),
+    requirement: requirementSchema,
 }) satisfies z.ZodType<Dance>;
 
 export const problemSchema = z

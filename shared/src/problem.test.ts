@@ -10,6 +10,7 @@ import {
     makeupSchema,
     variantSchema,
     castingShapeSchema,
+    requirementSchema,
 } from "./problem";
 
 describe("boundSchema", () => {
@@ -198,6 +199,28 @@ describe("castingShapeSchema", () => {
     });
 });
 
+describe("requirementSchema", () => {
+    it("accepts 'Required' as a valid requirement", () => {
+        expect(requirementSchema.parse("Required")).toBe("Required");
+    });
+
+    it("accepts 'Optional' with a priority as a valid requirement", () => {
+        expect(requirementSchema.parse({ Optional: { priority: 1 } })).toEqual({
+            Optional: { priority: 1 },
+        });
+    });
+
+    it.each(["", "RandomString", null])("rejects an unrecognized requirement: %s", (value) => {
+        const result = requirementSchema.safeParse(value);
+        expect(result.success).toBe(false);
+    });
+
+    it("rejects 'Optional' without a priority", () => {
+        const result = requirementSchema.safeParse({ Optional: {} });
+        expect(result.success).toBe(false);
+    });
+});
+
 describe("danceSchema", () => {
     const validDance = {
         id: 0,
@@ -213,6 +236,7 @@ describe("danceSchema", () => {
         style: "Ukrainian",
         late_entrances: [],
         early_exits: [],
+        requirement: "Required",
     };
 
     it("accepts a valid dance", () => {
@@ -229,6 +253,7 @@ describe("danceSchema", () => {
         { field: "style" },
         { field: "late_entrances" },
         { field: "early_exits" },
+        { field: "requirement" },
     ])("rejects a missing $field", ({ field }) => {
         const danceCopy = { ...validDance, [field]: undefined };
         const result = danceSchema.safeParse(danceCopy);
@@ -286,6 +311,7 @@ describe("problemSchema", () => {
         style: "Ukrainian",
         late_entrances: [],
         early_exits: [],
+        requirement: "Required",
     };
 
     it("accepts a valid problem", () => {

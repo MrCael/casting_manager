@@ -59,6 +59,7 @@ export const SAMPLE_PROBLEM = problemSchema.parse({
             style: "Serbian",
             late_entrances: [],
             early_exits: [],
+            requirement: "Required",
         },
         {
             id: 29,
@@ -74,6 +75,7 @@ export const SAMPLE_PROBLEM = problemSchema.parse({
             style: "Scottish",
             late_entrances: [],
             early_exits: [],
+            requirement: "Required",
         },
         {
             id: 30,
@@ -89,6 +91,7 @@ export const SAMPLE_PROBLEM = problemSchema.parse({
             style: "Welsh",
             late_entrances: [],
             early_exits: [],
+            requirement: "Required",
         },
         {
             id: 31,
@@ -104,6 +107,7 @@ export const SAMPLE_PROBLEM = problemSchema.parse({
             style: "Slovak",
             late_entrances: [],
             early_exits: [],
+            requirement: "Required",
         },
         {
             id: 32,
@@ -119,6 +123,7 @@ export const SAMPLE_PROBLEM = problemSchema.parse({
             style: "Hungarian",
             late_entrances: [],
             early_exits: [],
+            requirement: "Required",
         },
         {
             id: 33,
@@ -134,6 +139,7 @@ export const SAMPLE_PROBLEM = problemSchema.parse({
             style: "Hungarian",
             late_entrances: [],
             early_exits: [],
+            requirement: "Required",
         },
         {
             id: 34,
@@ -149,6 +155,7 @@ export const SAMPLE_PROBLEM = problemSchema.parse({
             style: "American",
             late_entrances: [],
             early_exits: [],
+            requirement: "Required",
         },
         {
             id: 35,
@@ -164,6 +171,7 @@ export const SAMPLE_PROBLEM = problemSchema.parse({
             style: "American",
             late_entrances: [],
             early_exits: [],
+            requirement: "Required",
         },
         {
             id: 36,
@@ -179,6 +187,7 @@ export const SAMPLE_PROBLEM = problemSchema.parse({
             style: "American",
             late_entrances: [],
             early_exits: [],
+            requirement: "Required",
         },
         {
             id: 37,
@@ -194,6 +203,7 @@ export const SAMPLE_PROBLEM = problemSchema.parse({
             style: "American",
             late_entrances: [],
             early_exits: [],
+            requirement: "Required",
         },
         {
             id: 38,
@@ -209,6 +219,7 @@ export const SAMPLE_PROBLEM = problemSchema.parse({
             style: "Bharatanatyam",
             late_entrances: [],
             early_exits: [],
+            requirement: "Required",
         },
         {
             id: 39,
@@ -230,6 +241,7 @@ export const SAMPLE_PROBLEM = problemSchema.parse({
             style: "Bollywood",
             late_entrances: [],
             early_exits: [],
+            requirement: "Required",
         },
         {
             id: 40,
@@ -245,6 +257,7 @@ export const SAMPLE_PROBLEM = problemSchema.parse({
             style: "Chinese",
             late_entrances: [],
             early_exits: [],
+            requirement: "Required",
         },
         {
             id: 41,
@@ -260,6 +273,7 @@ export const SAMPLE_PROBLEM = problemSchema.parse({
             style: "American",
             late_entrances: [],
             early_exits: [],
+            requirement: "Required",
         },
         {
             id: 42,
@@ -275,6 +289,7 @@ export const SAMPLE_PROBLEM = problemSchema.parse({
             style: "American",
             late_entrances: [],
             early_exits: [],
+            requirement: "Required",
         },
         {
             id: 43,
@@ -290,6 +305,7 @@ export const SAMPLE_PROBLEM = problemSchema.parse({
             style: "American",
             late_entrances: [],
             early_exits: [],
+            requirement: "Required",
         },
         {
             id: 44,
@@ -305,6 +321,7 @@ export const SAMPLE_PROBLEM = problemSchema.parse({
             style: "Peruvian",
             late_entrances: [],
             early_exits: [],
+            requirement: "Required",
         },
         {
             id: 45,
@@ -320,6 +337,7 @@ export const SAMPLE_PROBLEM = problemSchema.parse({
             style: "Mexican",
             late_entrances: [],
             early_exits: [],
+            requirement: "Required",
         },
         {
             id: 46,
@@ -335,6 +353,7 @@ export const SAMPLE_PROBLEM = problemSchema.parse({
             style: "Ukrainian",
             late_entrances: [],
             early_exits: [],
+            requirement: "Required",
         },
     ],
 });
