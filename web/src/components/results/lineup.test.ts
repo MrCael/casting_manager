@@ -14,8 +14,36 @@ const problem: Problem = {
         { id: 1, first_name: "Ben", last_name: "Lopez", gender: "Male", dance_bound: null },
     ],
     dances: [
-        { id: 2, name: "Opener", length_seconds: 180, min_cast: 1, max_cast: 2 },
-        { id: 3, name: "Finale", length_seconds: 240, min_cast: 1, max_cast: 2 },
+        {
+            id: 2,
+            name: "Opener",
+            length_seconds: 180,
+            cast_shape: {
+                size_bound: { Range: { min: 1, max: 2 } },
+                makeup: "Anyone",
+                variant: { Single: { alt_bound: { Exact: 0 } } },
+            },
+            named_roles: [],
+            energy: 0,
+            style: "Folk",
+            late_entrances: [],
+            early_exits: [],
+        },
+        {
+            id: 3,
+            name: "Finale",
+            length_seconds: 240,
+            cast_shape: {
+                size_bound: { Range: { min: 1, max: 2 } },
+                makeup: "Anyone",
+                variant: { Single: { alt_bound: { Exact: 0 } } },
+            },
+            named_roles: [],
+            energy: 0,
+            style: "Folk",
+            late_entrances: [],
+            early_exits: [],
+        },
     ],
 };
 

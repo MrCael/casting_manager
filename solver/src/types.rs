@@ -2,7 +2,7 @@
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
-#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, TS)]
 #[ts(export, export_to = "../../shared/src/generated/")]
 pub enum Bound {
     Exact(u32),
@@ -19,20 +19,15 @@ pub struct Show {
     pub global_dance_bound: Option<Bound>,
 }
 
+#[cfg(test)]
 impl Show {
     #[must_use]
-    #[allow(clippy::similar_names)]
-    pub fn new(
-        name: String,
-        runtime: Bound,
-        global_min_change_time: u32,
-        global_dance_bound: Option<Bound>,
-    ) -> Self {
+    pub fn new_test() -> Self {
         Self {
-            name,
-            runtime,
-            global_min_change_time,
-            global_dance_bound,
+            name: "Journey".to_owned(),
+            runtime: Bound::Exact(3600),
+            global_min_change_time: 240,
+            global_dance_bound: Some(Bound::Range { min: 9, max: 11 }),
         }
     }
 }
@@ -58,26 +53,51 @@ pub struct Dancer {
 
 impl Dancer {
     #[must_use]
-    pub fn new(
-        id: u32,
-        first_name: String,
-        last_name: String,
-        gender: Gender,
-        dance_bound: Option<Bound>,
-    ) -> Self {
-        Self {
-            id,
-            first_name,
-            last_name,
-            gender,
-            dance_bound,
-        }
-    }
-
-    #[must_use]
     pub fn id(&self) -> u32 {
         self.id
     }
+}
+
+#[cfg(test)]
+impl Dancer {
+    #[must_use]
+    pub fn new_test(first_name: &str, last_name: &str, gender: Gender) -> Self {
+        Self {
+            id: crate::new_id(),
+            first_name: first_name.to_owned(),
+            last_name: last_name.to_owned(),
+            gender,
+            dance_bound: None,
+        }
+    }
+}
+
+/// Stores relevant makeup information for a casting shape
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[ts(export, export_to = "../../shared/src/generated/")]
+pub enum Makeup {
+    Anyone,
+    Partner,
+    AllMale,
+    AllFemale,
+}
+
+/// Stores relevant variant information for a casting shape
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[ts(export, export_to = "../../shared/src/generated/")]
+pub enum Variant {
+    Single { alt_bound: Bound },
+    Double,
+    DoubleIfNeeded { alt_bound: Bound },
+}
+
+/// Stores relevant casting information
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[ts(export, export_to = "../../shared/src/generated/")]
+pub struct CastingShape {
+    pub size_bound: Bound,
+    pub makeup: Makeup,
+    pub variant: Variant,
 }
 
 /// Stores relevant dance information
@@ -87,25 +107,54 @@ pub struct Dance {
     id: u32,
     pub name: String,
     pub length_seconds: u32,
-    pub min_cast: u32,
-    pub max_cast: u32,
+    pub cast_shape: CastingShape,
+    pub named_roles: Vec<String>,
+    pub energy: u32,
+    pub style: String,
+    pub late_entrances: Vec<u32>,
+    pub early_exits: Vec<u32>,
 }
 
 impl Dance {
     #[must_use]
-    pub fn new(id: u32, name: String, length_seconds: u32, min_cast: u32, max_cast: u32) -> Self {
-        Self {
-            id,
-            name,
-            length_seconds,
-            min_cast,
-            max_cast,
-        }
+    pub fn id(&self) -> u32 {
+        self.id
     }
 
     #[must_use]
-    pub fn id(&self) -> u32 {
-        self.id
+    pub fn get_cast_bounds(&self) -> (u32, u32) {
+        match self.cast_shape.size_bound {
+            Bound::Exact(limit) => (limit, limit),
+            Bound::Range { min, max } => (min, max),
+        }
+    }
+}
+
+#[cfg(test)]
+impl Dance {
+    /// Builds a dance for tests, filling in the fields most tests ignore.
+    #[must_use]
+    pub fn new_test(name: &str, length_seconds: u32, min_cast: u32, max_cast: u32) -> Self {
+        Self {
+            id: crate::new_id(),
+            name: name.to_owned(),
+            length_seconds,
+            cast_shape: CastingShape {
+                size_bound: Bound::Range {
+                    min: min_cast,
+                    max: max_cast,
+                },
+                makeup: Makeup::Anyone,
+                variant: Variant::Single {
+                    alt_bound: Bound::Exact(0),
+                },
+            },
+            named_roles: vec![],
+            energy: 3,
+            style: String::new(),
+            late_entrances: vec![],
+            early_exits: vec![],
+        }
     }
 }
 

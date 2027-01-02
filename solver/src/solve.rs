@@ -72,29 +72,17 @@ pub fn solve_problem(problem: &Problem) -> Result<SolveOutcome, SolveError> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{Dance, Dancer, Gender, new_id, verify};
+    use crate::{Dance, Dancer, Gender, verify};
 
     fn problem(min_cast: u32, max_cast: u32) -> Problem {
         Problem {
             dancers: vec![
-                Dancer::new(
-                    new_id(),
-                    "Abigail".to_owned(),
-                    "Erickson".to_owned(),
-                    Gender::Female,
-                    None,
-                ),
-                Dancer::new(
-                    new_id(),
-                    "Ben".to_owned(),
-                    "Lopez".to_owned(),
-                    Gender::Male,
-                    None,
-                ),
+                Dancer::new_test("Abigail", "Erickson", Gender::Female),
+                Dancer::new_test("Ben", "Lopez", Gender::Male),
             ],
             dances: vec![
-                Dance::new(new_id(), "Opener".to_owned(), 180, min_cast, max_cast),
-                Dance::new(new_id(), "Finale".to_owned(), 240, 1, 2),
+                Dance::new_test("Opener", 180, min_cast, max_cast),
+                Dance::new_test("Finale", 240, 1, 2),
             ],
         }
     }

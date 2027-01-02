@@ -39,12 +39,12 @@ pub fn encode_ordering(cnf: &mut Cnf, dances: &[Dance]) -> Option<Vec<Vec<Var>>>
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{BatsatSolver, SolveResult, Solver, new_id};
+    use crate::{BatsatSolver, SolveResult, Solver};
 
     /// Creates a vec of dances.
     fn dances(count: usize) -> Vec<Dance> {
         (0..count)
-            .map(|index: usize| Dance::new(new_id(), format!("dance_{}", index + 1), 60, 4, 8))
+            .map(|index: usize| Dance::new_test(&format!("dance_{}", index + 1), 60, 4, 8))
             .collect()
     }
 

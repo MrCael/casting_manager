@@ -102,7 +102,7 @@ pub fn decode(
 #[allow(clippy::similar_names)]
 mod tests {
     use super::*;
-    use crate::{Cnf, Gender, new_id};
+    use crate::{Cnf, Gender};
 
     struct Fixture {
         dancers: Vec<Dancer>,
@@ -114,32 +114,14 @@ mod tests {
 
     fn fixture() -> Fixture {
         let dancers: Vec<Dancer> = vec![
-            Dancer::new(
-                new_id(),
-                "Abigail".to_owned(),
-                "Erickson".to_owned(),
-                Gender::Female,
-                None,
-            ),
-            Dancer::new(
-                new_id(),
-                "Ben".to_owned(),
-                "Lopez".to_owned(),
-                Gender::Male,
-                None,
-            ),
-            Dancer::new(
-                new_id(),
-                "Conner".to_owned(),
-                "Phillips".to_owned(),
-                Gender::Male,
-                None,
-            ),
+            Dancer::new_test("Abigail", "Erickson", Gender::Female),
+            Dancer::new_test("Ben", "Lopez", Gender::Male),
+            Dancer::new_test("Conner", "Phillips", Gender::Male),
         ];
 
         let dances: Vec<Dance> = vec![
-            Dance::new(new_id(), "Opener".to_owned(), 180, 0, 3),
-            Dance::new(new_id(), "Finale".to_owned(), 240, 0, 3),
+            Dance::new_test("Opener", 180, 0, 3),
+            Dance::new_test("Finale", 240, 0, 3),
         ];
 
         let mut cnf: Cnf = Cnf::new();

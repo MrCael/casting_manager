@@ -7,6 +7,9 @@ import type { Problem } from "./generated/Problem";
 import type { SolveOutcome } from "./generated/SolveOutcome";
 import type { Gender } from "./generated/Gender";
 import type { Bound } from "./generated/Bound";
+import type { Makeup } from "./generated/Makeup";
+import type { Variant } from "./generated/Variant";
+import type { CastingShape } from "./generated/CastingShape";
 
 const u32 = z.uint32();
 const str = z.string().min(1);
@@ -51,18 +54,36 @@ export function fullName(dancer: Dancer): string {
     return `${dancer.first_name} ${dancer.last_name}`;
 }
 
-export const danceSchema = z
-    .strictObject({
-        id: u32,
-        name: str,
-        length_seconds: u32.min(1),
-        min_cast: u32,
-        max_cast: u32,
-    })
-    .refine((dance) => dance.min_cast <= dance.max_cast, {
-        path: ["max_cast"],
-        error: "Max cast must be at least min cast",
-    }) satisfies z.ZodType<Dance>;
+export const makeupSchema = z.enum([
+    "Anyone",
+    "Partner",
+    "AllMale",
+    "AllFemale",
+]) satisfies z.ZodType<Makeup>;
+
+export const variantSchema = z.union([
+    z.strictObject({ Single: z.strictObject({ alt_bound: boundSchema }) }),
+    z.literal("Double"),
+    z.strictObject({ DoubleIfNeeded: z.strictObject({ alt_bound: boundSchema }) }),
+]) satisfies z.ZodType<Variant>;
+
+export const castingShapeSchema = z.strictObject({
+    size_bound: boundSchema,
+    makeup: makeupSchema,
+    variant: variantSchema,
+}) satisfies z.ZodType<CastingShape>;
+
+export const danceSchema = z.strictObject({
+    id: u32,
+    name: str,
+    length_seconds: u32.min(1),
+    cast_shape: castingShapeSchema,
+    named_roles: z.array(str),
+    energy: u32,
+    style: str,
+    late_entrances: z.array(u32),
+    early_exits: z.array(u32),
+}) satisfies z.ZodType<Dance>;
 
 export const problemSchema = z
     .strictObject({
