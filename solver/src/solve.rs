@@ -1,3 +1,6 @@
+//! Provides functionality for solving casting and ordering problems using a SAT solver.
+//!
+//! This module encodes the problem into CNF, invokes the SAT solver, and decodes the resulting model into a structured solution.
 use crate::{
     BatsatSolver, CNFResult, Cnf, Problem, SolveResult, Solver, decode, encode_casting,
     encode_ordering,
@@ -74,12 +77,12 @@ mod tests {
     fn problem(min_cast: u32, max_cast: u32) -> Problem {
         Problem {
             dancers: vec![
-                Dancer::new("Abigail".to_owned(), "Erickson".to_owned(), Gender::Female),
-                Dancer::new("Ben".to_owned(), "Lopez".to_owned(), Gender::Male),
+                Dancer::new_test("Abigail", "Erickson", Gender::Female),
+                Dancer::new_test("Ben", "Lopez", Gender::Male),
             ],
             dances: vec![
-                Dance::new("Opener".to_owned(), 180, min_cast, max_cast),
-                Dance::new("Finale".to_owned(), 240, 1, 2),
+                Dance::new_test("Opener", 180, min_cast, max_cast),
+                Dance::new_test("Finale", 240, 1, 2),
             ],
         }
     }

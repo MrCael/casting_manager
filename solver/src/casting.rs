@@ -1,3 +1,6 @@
+//! Provides functionality for encoding dance casting constraints into a CNF formula for the solver.
+//!
+//! Each dance has a minimum and maximum or exact cast size, and this module ensures that the solver respects these bounds.
 use crate::{Cnf, Dance, Dancer, Lit, Var, at_least, at_most, exactly};
 use std::cmp::Ordering;
 
@@ -22,13 +25,14 @@ pub fn encode_casting(
 
     for (dance, variables) in dances.iter().zip(&casting_variables) {
         let literals: Vec<Lit> = variables.iter().copied().map(Lit::positive).collect();
+        let (min, max): (u32, u32) = dance.get_cast_bounds();
 
-        match dance.max_cast.cmp(&dance.min_cast) {
+        match max.cmp(&min) {
             Ordering::Less => cnf.make_unsat(),
-            Ordering::Equal => exactly(cnf, &literals, dance.max_cast)?,
+            Ordering::Equal => exactly(cnf, &literals, max)?,
             Ordering::Greater => {
-                at_most(cnf, &literals, dance.max_cast)?;
-                at_least(cnf, &literals, dance.min_cast)?;
+                at_most(cnf, &literals, max)?;
+                at_least(cnf, &literals, min)?;
             }
         }
     }
@@ -44,17 +48,7 @@ mod tests {
     /// Generates a vec of dancers.
     fn dancers(count: usize) -> Vec<Dancer> {
         (0..count)
-            .map(|index| {
-                Dancer::new(
-                    "Dancer".to_owned(),
-                    index.to_string(),
-                    if index.is_multiple_of(2) {
-                        Gender::Male
-                    } else {
-                        Gender::Female
-                    },
-                )
-            })
+            .map(|index| Dancer::new_test("Dancer", &index.to_string(), Gender::Male))
             .collect()
     }
 
@@ -69,8 +63,8 @@ mod tests {
 
         let mut cnf: Cnf = Cnf::new();
         let dancer_pool: Vec<Dancer> = dancers(dancer_count);
-        let dance_list: Vec<Dance> =
-            vec![Dance::new("test dance".to_owned(), 60, min_cast, max_cast)];
+        let dance_list: Vec<Dance> = vec![Dance::new_test("test dance", 60, min_cast, max_cast)];
+
         let casting_variables: Vec<Vec<Var>> = encode_casting(&mut cnf, &dance_list, &dancer_pool)
             .expect("casting variable allocation");
 

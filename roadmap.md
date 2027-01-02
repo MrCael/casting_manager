@@ -41,12 +41,14 @@ Goal: a deployed page where Solve returns one casting and one running order for 
 
 - [ ] 2.1 Full input schema from the "Inputs" section of `constraints.md` (pieces, dances, dancers, show), in Zod and Rust
 - [ ] 2.2 Dancers table: add, edit, delete, min/max dances
-- [ ] 2.3 Pieces editor: dances and band numbers, length, required/optional + priority, energy, style, cast and alternate limits, roles, single/double-cast setting, late/early minutes
-- [ ] 2.4 Show settings form: min/max runtime, intermission count, minimum change time
+- [ ] 2.3 Pieces editor: dances, band numbers and intermissions; length, required/optional + priority (not for intermissions); for dances, energy, style, cast size and alternates (exact or range), makeup (anyone, partner, all men, all women), cast setting (single, double, double if needed), roles, late/early time
+- [ ] 2.4 Show settings form: name, min/max runtime, minimum change time, default dances per dancer (intermissions are added in the pieces editor)
 - [ ] 2.5 Dancer × dance grid: skill fit and want/neutral/avoid
 - [ ] 2.6 Dexie database: autosave, project list, open and delete projects
     - Persist or otherwise scope ID generation so IDs remain unique when projects are reopened across app sessions.
+    - Store a format version number with each project, so older projects can be converted when the schema changes.
 - [ ] 2.7 JSON export and import of a whole project, validated with Zod
+    - Include the format version number from 2.6 in exported files and check it on import.
 - [ ] 2.8 CSV roster import, with a preview and error report
 
 ## Stage 3: Rule framework and MaxSAT
@@ -67,8 +69,10 @@ Goal: a deployed page where Solve returns one casting and one running order for 
 - [ ] 4.4 **H14** named roles
 - [ ] 4.5 **H15** alternates (min/max, not in the main cast)
 - [ ] 4.6 **H16** double casts: A/B casting variables, **H9** counted per cast (change-time check comes in 6.4)
+    - Double-cast dances have no alternates, because the A and B casts cover for each other. A "double if needed" dance uses its alternates only if it stays single-cast.
+    - A dancer in both casts can't cover for themselves. Decide whether to limit the overlap between casts or charge a cost for it.
 - [ ] 4.7 **H17** gendered dances
-- [ ] 4.8 **H18** couple dance
+- [ ] 4.8 **H18** partner dance: equal numbers of men and women in each cast and among the alternates
 - [ ] 4.9 **S1** skill fit (alternates at a lower weight)
 - [ ] 4.10 **S2** want/avoid preferences
 - [ ] 4.11 **S3** fairness (spread in dances per dancer)
@@ -94,6 +98,7 @@ Goal: a deployed page where Solve returns one casting and one running order for 
 - [ ] 6.4 **H16** + **H2**: check change time on both the A-night and the B-night lineup
 - [ ] 6.5 **S7** change-time buffer
 - [ ] 6.6 **S8** alternate change time
+    - Extend **S8** to double-cast dances: a dancer covering for the other cast should also meet the change time.
 
 ## Stage 7: Energy and style
 
@@ -142,3 +147,6 @@ Goal: a deployed page where Solve returns one casting and one running order for 
 - [ ] 12.1 Model a festival: many dances cast up front, performances defined later
 - [ ] 12.2 Casting solve with no fixed schedule (change time ignored, other casting rules kept)
 - [ ] 12.3 Per-performance subset solve: pick pieces from the cast pool and order them for each short show
+- [ ] 12.4 Shared casting across shows: one project holds several shows that share dancers, pieces and casting; each show has its own settings, pieces and running order, and the casting must meet the change time in every show
+    - Convert older projects by turning their one show into a list of one that uses every piece.
+    - Decide whether a piece can be required in one show and optional in another, and whether dancer limits apply per show or in total.

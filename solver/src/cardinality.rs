@@ -1,3 +1,6 @@
+//! Provides functionality for encoding cardinality constraints into CNF for the SAT solver.
+//!
+//! This module generates sequence variables and clauses to enforce "at most" and "at least" constraints on sets of literals, ensuring that the number of true literals meets the specified bounds.
 use crate::{Cnf, Lit, Var};
 
 /// This function generates sequence variables.
@@ -10,7 +13,7 @@ use crate::{Cnf, Lit, Var};
 /// And every cell where n - i < k - j doesn't allow the count to be met.
 ///
 /// To account for this, those symetrical groups of cells are removed and the table is shifted.
-/// The shifted table whill represents integersup to the condition number with columns,
+/// The shifted table will represents integers up to the condition number with columns,
 /// But it represents each variable being counted on diagonals pointing up and to the right.
 /// The clauses in each function that uses this generated table accounts for that shift in their calculation.
 fn gen_seq_vars(cnf: &mut Cnf, n: usize, k: usize) -> Option<Vec<Vec<Var>>> {

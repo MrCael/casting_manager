@@ -1,3 +1,6 @@
+//! Provides functionality for decoding the results of the SAT solver into a structured `CNFResult`.
+//!
+//! This module interprets the variable assignments for casting and ordering, ensuring that the decoded result respects the constraints imposed during encoding.
 use crate::{CNFResult, Cast, Dance, Dancer, Var};
 
 /// This function takes the results of the SAT solver and turns them into a result object
@@ -111,14 +114,14 @@ mod tests {
 
     fn fixture() -> Fixture {
         let dancers: Vec<Dancer> = vec![
-            Dancer::new("Abigail".to_owned(), "Erickson".to_owned(), Gender::Female),
-            Dancer::new("Ben".to_owned(), "Lopez".to_owned(), Gender::Male),
-            Dancer::new("Conner".to_owned(), "Phillips".to_owned(), Gender::Male),
+            Dancer::new_test("Abigail", "Erickson", Gender::Female),
+            Dancer::new_test("Ben", "Lopez", Gender::Male),
+            Dancer::new_test("Conner", "Phillips", Gender::Male),
         ];
 
         let dances: Vec<Dance> = vec![
-            Dance::new("Opener".to_owned(), 180, 0, 3),
-            Dance::new("Finale".to_owned(), 240, 0, 3),
+            Dance::new_test("Opener", 180, 0, 3),
+            Dance::new_test("Finale", 240, 0, 3),
         ];
 
         let mut cnf: Cnf = Cnf::new();

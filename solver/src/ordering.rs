@@ -1,10 +1,14 @@
+//! Provides functionality for encoding the ordering of dances into a CNF formula for the solver.
+//!
+//! Each row represents a slot, each column represents a dance, and each variable is true when that dance is placed in that slot.
+//! The constraints ensure that each slot contains exactly one dance and each dance appears in exactly one slot.
 use crate::{Cnf, Dance, Lit, Var, exactly};
 
 /// Allocates show order variables.
 ///
-/// Each row represents a slot, each column represents a dance, and each
-/// variable is true when that dance is placed in that slot. The returned table
-/// can be used to decode the solver's model.
+/// Returns a two-dimensional table of variables where each row corresponds to a slot and each column corresponds to a dance.
+/// The variable at `ordering_variables[slot][dance]` is true if and only if the dance is placed in that slot.
+/// Returns `None` if variable allocation fails.
 pub fn encode_ordering(cnf: &mut Cnf, dances: &[Dance]) -> Option<Vec<Vec<Var>>> {
     let ordering_variables: Vec<Vec<Var>> = (0..dances.len())
         .map(|_| {
@@ -40,7 +44,7 @@ mod tests {
     /// Creates a vec of dances.
     fn dances(count: usize) -> Vec<Dance> {
         (0..count)
-            .map(|index: usize| Dance::new(format!("dance_{}", index + 1), 60, 4, 8))
+            .map(|index: usize| Dance::new_test(&format!("dance_{}", index + 1), 60, 4, 8))
             .collect()
     }
 

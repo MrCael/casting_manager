@@ -1,3 +1,6 @@
+//! Provides functionality for verifying the results of the SAT solver against the original problem.
+//!
+//! This module checks that every dance is placed exactly once, every cast is valid and within size bounds, and all referenced dances and dancers exist in the problem.
 use crate::{CNFResult, Cast, Dance, Dancer};
 use std::cmp::Ordering;
 use std::collections::HashSet;
@@ -108,8 +111,9 @@ fn check_casts(
         }
 
         let size: usize = seen.len();
+        let (min, max): (u32, u32) = dance.get_cast_bounds();
 
-        if size < dance.min_cast as usize || size > dance.max_cast as usize {
+        if size < min as usize || size > max as usize {
             violations.push(Violation::CastSize {
                 dance: dance.id(),
                 size,
@@ -146,7 +150,7 @@ mod tests {
 
     fn dancers(count: usize) -> Vec<Dancer> {
         (0..count)
-            .map(|index: usize| Dancer::new("Dancer".to_owned(), index.to_string(), Gender::Female))
+            .map(|index: usize| Dancer::new_test("Dancer", &index.to_string(), Gender::Female))
             .collect()
     }
 
@@ -155,8 +159,8 @@ mod tests {
         let dancers: Vec<Dancer> = dancers(3);
 
         let dances: Vec<Dance> = vec![
-            Dance::new("Opener".to_owned(), 180, 1, 2),
-            Dance::new("Finale".to_owned(), 240, 1, 2),
+            Dance::new_test("Opener", 180, 1, 2),
+            Dance::new_test("Finale", 240, 1, 2),
         ];
 
         let casting: Vec<Cast> = vec![
@@ -293,7 +297,7 @@ mod tests {
 
             let dances: Vec<Dance> = bounds
                 .iter()
-                .map(|&(min, max)| Dance::new("dance".to_owned(), 180, min, max))
+                .map(|&(min, max)| Dance::new_test("dance", 180, min, max))
                 .collect();
 
             let solvable: bool = bounds
